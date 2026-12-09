@@ -358,6 +358,7 @@ dependencies = [
  "anyhow",
  "dirs",
  "ignore",
+ "log",
  "ratatui",
 ]
 

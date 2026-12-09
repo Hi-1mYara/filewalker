@@ -26,7 +26,7 @@ impl App<'_> {
         if !w.is_empty() {
             let list = w.iter().map(|x| {
                 if x.is_dir() {
-                    format!("{}/", x.display().to_string())
+                    format!("{}/", x.display())
                 } else {
                     x.display().to_string()
                 }
@@ -75,13 +75,9 @@ impl App<'_> {
             .hidden(self.show_hidden)
             .build();
 
-        let mut wa = vec![];
-
-        for dir in w {
-            if let Ok(entry) = dir {
-                wa.push(entry.path().to_path_buf());
-            }
-        }
+        let mut wa: Vec<PathBuf> = w.flatten()
+            .map(|x| x.path().to_path_buf())
+            .collect();
 
         wa.sort();
         wa.remove(0);

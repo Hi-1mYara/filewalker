@@ -1,10 +1,9 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
-use dirwalk::app::{app::App, ui};
-use ignore::WalkBuilder;
+use dirwalk::libs::{app::App, ui};
 use ratatui::{
-    Frame, crossterm::event::{self, Event, KeyCode, KeyEventKind}, style::{Color, Modifier}, text::Span, widgets::{List, ListState},
+    crossterm::event::{self, Event, KeyCode, KeyEventKind},
 };
 
 fn main() -> Result<()> {
