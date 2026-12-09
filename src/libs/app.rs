@@ -1,7 +1,11 @@
 use std::path::PathBuf;
 
 use ignore::WalkBuilder;
-use ratatui::{style::{Color, Modifier}, text::Span, widgets::{List, ListState}};
+use ratatui::{
+    style::{Color, Modifier},
+    text::Span,
+    widgets::{List, ListState},
+};
 
 pub struct App<'a> {
     pub(crate) dir: PathBuf,
@@ -24,14 +28,16 @@ impl App<'_> {
         let w = self.get_dirs();
 
         if !w.is_empty() {
-            let list = w.iter().map(|x| {
-                if x.is_dir() {
-                    format!("{}/", x.display())
-                } else {
-                    x.display().to_string()
-                }
-            })
-            .collect::<List>()
+            let list = w
+                .iter()
+                .map(|x| {
+                    if x.is_dir() {
+                        format!("{}/", x.display())
+                    } else {
+                        x.display().to_string()
+                    }
+                })
+                .collect::<List>()
                 .style(Color::White)
                 .highlight_symbol("> ")
                 .highlight_style(Modifier::REVERSED);
