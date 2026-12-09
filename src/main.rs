@@ -86,6 +86,26 @@ impl App<'_> {
     fn go_home(&mut self) {
         self.dir = dirs::home_dir().unwrap();
     }
+
+    fn select_next(&mut self) {
+        if let Some(selected) = self.list_state.selected() {
+            if selected == self.list.len() - 1 {
+                self.list_state.select_first();
+            } else {
+                self.list_state.select_next();
+            }
+        }
+    }
+
+    fn select_previous(&mut self) {
+        if let Some(selected) = self.list_state.selected() {
+            if selected == 0 {
+                self.list_state.select_last();
+            } else {
+                self.list_state.select_previous();
+            }
+        }
+    }
 }
 
 fn main() -> Result<()> {
@@ -114,8 +134,8 @@ fn main() -> Result<()> {
                 KeyCode::Char('q') => break,
                 KeyCode::Left => app.move_to_parent(),
                 KeyCode::Right => app.move_to_child(),
-                KeyCode::Up => app.list_state.select_previous(),
-                KeyCode::Down => app.list_state.select_next(),
+                KeyCode::Up => app.select_previous(),
+                KeyCode::Down => app.select_next(),
                 KeyCode::Char('h') => app.toggle_hidden(),
                 KeyCode::Char('w') => app.go_home(),
                 _ => {}
