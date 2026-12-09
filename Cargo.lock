@@ -352,17 +352,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dirwalk"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "dirs",
- "ignore",
- "log",
- "ratatui",
-]
-
-[[package]]
 name = "document-features"
 version = "0.2.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -421,6 +410,17 @@ dependencies = [
  "libc",
  "thiserror 1.0.69",
  "winapi",
+]
+
+[[package]]
+name = "filewalker"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "dirs",
+ "ignore",
+ "log",
+ "ratatui",
 ]
 
 [[package]]

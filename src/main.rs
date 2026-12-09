@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
-use dirwalk::libs::{app::App, ui};
+use filewalker::libs::{app::App, ui};
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 
 fn main() -> Result<()> {

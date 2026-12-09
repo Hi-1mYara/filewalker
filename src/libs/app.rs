@@ -86,6 +86,8 @@ impl App<'_> {
             .collect();
 
         wa.sort();
+        // removes the first directory in the list, which is just
+        // the current directory
         wa.remove(0);
 
         wa
