@@ -1,9 +1,16 @@
 use std::io::Stdout;
 
 use anyhow::Result;
-use ratatui::{Terminal, backend::CrosstermBackend, crossterm::event::{self, Event, KeyEventKind}};
+use ratatui::{
+    Terminal,
+    backend::CrosstermBackend,
+    crossterm::event::{self, Event, KeyEventKind},
+};
 
-use crate::ui::{browser::BrowserScreen, screen::{Screen, ScreenReturn}};
+use crate::ui::{
+    browser::BrowserScreen,
+    screen::{Screen, ScreenReturn},
+};
 
 pub struct App {
     pub(crate) screen: Vec<Box<dyn Screen>>,
@@ -11,7 +18,9 @@ pub struct App {
 
 impl App {
     pub fn new() -> Self {
-        Self { screen: vec![Box::new(BrowserScreen::new())] }
+        Self {
+            screen: vec![Box::new(BrowserScreen::new())],
+        }
     }
 
     pub fn run(&mut self, mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
@@ -25,7 +34,7 @@ impl App {
         Ok(())
     }
 
-    /// This code was made by PlatonNovikov for his project `wastelander` (GPL3 License), 
+    /// This code was made by PlatonNovikov for his project `wastelander` (GPL3 License),
     /// including the definition of the `Screen` trait
     pub fn handle_events(&mut self) -> Result<bool> {
         match event::read()? {

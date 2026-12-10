@@ -2,8 +2,8 @@ use anyhow::Result;
 
 use crate::app::App;
 
-mod filesystem;
 mod app;
+mod filesystem;
 mod ui;
 
 fn main() -> Result<()> {

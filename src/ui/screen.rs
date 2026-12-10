@@ -1,6 +1,4 @@
-use ratatui::{
-    Frame, crossterm::event::KeyEvent
-};
+use ratatui::{Frame, crossterm::event::KeyEvent};
 
 pub enum ScreenReturn {
     None,

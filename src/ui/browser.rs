@@ -1,14 +1,20 @@
 use std::path::PathBuf;
 
 use ignore::WalkBuilder;
-use ratatui::{crossterm::event::{self, KeyCode}, layout::{Constraint, Layout}, style::Modifier, text::Line, widgets::{Block, List, ListState, Paragraph}};
+use ratatui::{
+    crossterm::event::{self, KeyCode},
+    layout::{Constraint, Layout},
+    style::Modifier,
+    text::Line,
+    widgets::{Block, List, ListState, Paragraph},
+};
 
 use crate::ui::screen::{Screen, ScreenReturn};
 
 pub(crate) struct BrowserScreen {
     pub(crate) dir: PathBuf,
     pub(crate) hide_hidden: bool,
-    pub(crate) selected: usize
+    pub(crate) selected: usize,
 }
 
 impl Screen for BrowserScreen {
@@ -71,7 +77,7 @@ impl Screen for BrowserScreen {
             KeyCode::Down => self.select_next(),
             KeyCode::Char('h') => self.toggle_hidden(),
             KeyCode::Char('w') => self.go_home(),
-            _ => return ScreenReturn::None
+            _ => return ScreenReturn::None,
         }
 
         ScreenReturn::None
@@ -86,10 +92,10 @@ impl BrowserScreen {
             PathBuf::from("/")
         };
 
-        Self { 
+        Self {
             dir: home_dir,
-            selected: 0, 
-            hide_hidden: true 
+            selected: 0,
+            hide_hidden: true,
         }
     }
 
