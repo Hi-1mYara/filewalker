@@ -31,10 +31,15 @@ impl App<'_> {
             let list = w
                 .iter()
                 .map(|x| {
+                    let last_bit = match x.file_name() {
+                        Some(name) => name.display().to_string(),
+                        None => String::from(".."),
+                    };
+
                     if x.is_dir() {
-                        format!("{}/", x.display())
+                        format!("{}/", last_bit)
                     } else {
-                        x.display().to_string()
+                        last_bit
                     }
                 })
                 .collect::<List>()
