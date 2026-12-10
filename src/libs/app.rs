@@ -86,9 +86,7 @@ impl App<'_> {
             .hidden(self.show_hidden)
             .build();
 
-        let mut wa: Vec<PathBuf> = w.flatten()
-            .map(|x| x.path().to_path_buf())
-            .collect();
+        let mut wa: Vec<PathBuf> = w.flatten().map(|x| x.path().to_path_buf()).collect();
 
         wa.sort();
         // removes the first directory in the list, which is just
