@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use filewalker::libs::{app::App, ui};
-use ratatui::{crossterm::event::{self, Event, KeyCode, KeyEventKind}};
+use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 
 fn main() -> Result<()> {
     let dir = PathBuf::from("/home/yara");

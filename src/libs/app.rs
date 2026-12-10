@@ -88,7 +88,7 @@ impl App<'_> {
         self.show_hidden
     }
 
-    /// Gets a vector containing all the files and directories in 
+    /// Gets a vector containing all the files and directories in
     /// the current directory
     fn get_dirs(&self) -> Vec<PathBuf> {
         let mut w = WalkBuilder::new(&self.dir)
