@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use filewalker::libs::{app::App, ui};
-use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
+use ratatui::{crossterm::event::{self, Event, KeyCode, KeyEventKind}};
 
 fn main() -> Result<()> {
     let dir = PathBuf::from("/home/yara");
@@ -17,7 +17,7 @@ fn main() -> Result<()> {
         terminal.draw(|f| ui::draw(f, &mut app))?;
 
         if let Event::Key(key) = event::read()? {
-            if let KeyEventKind::Release = key.kind {
+            if key.kind != KeyEventKind::Press {
                 continue;
             }
 

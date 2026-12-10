@@ -80,27 +80,41 @@ impl App<'_> {
         self.show_hidden = !self.show_hidden
     }
 
+    pub fn dir(&self) -> &PathBuf {
+        &self.dir
+    }
+
+    pub fn is_showing_hidden(&self) -> bool {
+        self.show_hidden
+    }
+
+    /// Gets a vector containing all the files and directories in 
+    /// the current directory
     fn get_dirs(&self) -> Vec<PathBuf> {
-        let w = WalkBuilder::new(&self.dir)
+        let mut w = WalkBuilder::new(&self.dir)
             .max_depth(Some(1))
             .hidden(self.show_hidden)
-            .build();
+            .build()
+            .flatten()
+            .map(|x| x.path().to_path_buf())
+            .collect::<Vec<PathBuf>>();
 
-        let mut wa: Vec<PathBuf> = w.flatten().map(|x| x.path().to_path_buf()).collect();
-
-        wa.sort();
+        w.sort();
         // removes the first directory in the list, which is just
         // the current directory
-        wa.remove(0);
+        w.remove(0);
 
-        wa
+        w
     }
 
     pub fn go_home(&mut self) {
-        self.dir = dirs::home_dir().unwrap();
+        if let Some(home_dir) = dirs::home_dir() {
+            self.dir = home_dir
+        }
     }
 
     pub fn select_next(&mut self) {
+        // loop to the first entry when going forward from the last
         if let Some(selected) = self.list_state.selected() {
             if selected == self.list.len() - 1 {
                 self.list_state.select_first();
@@ -111,6 +125,7 @@ impl App<'_> {
     }
 
     pub fn select_previous(&mut self) {
+        // loop to the last entry when going back from the first
         if let Some(selected) = self.list_state.selected() {
             if selected == 0 {
                 self.list_state.select_last();
