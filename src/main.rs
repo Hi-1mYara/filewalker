@@ -1,40 +1,19 @@
-use std::path::PathBuf;
-
 use anyhow::Result;
-use filewalker::libs::{app::App, ui};
-use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
+
+use crate::app::App;
+
+mod filesystem;
+mod app;
+mod ui;
 
 fn main() -> Result<()> {
-    let dir = PathBuf::from("/home/yara");
+    let terminal = ratatui::init();
 
-    let mut terminal = ratatui::init();
-
-    let mut app = App::new(dir);
-
-    loop {
-        app.update_list();
-
-        terminal.draw(|f| ui::draw(f, &mut app))?;
-
-        if let Event::Key(key) = event::read()? {
-            if key.kind != KeyEventKind::Press {
-                continue;
-            }
-
-            match key.code {
-                KeyCode::Char('q') => break,
-                KeyCode::Left => app.move_to_parent(),
-                KeyCode::Right => app.move_to_child(),
-                KeyCode::Up => app.select_previous(),
-                KeyCode::Down => app.select_next(),
-                KeyCode::Char('h') => app.toggle_hidden(),
-                KeyCode::Char('w') => app.go_home(),
-                _ => {}
-            }
-        }
-    }
+    let app = App::new().run(terminal);
 
     ratatui::restore();
+
+    app?;
 
     Ok(())
 }
