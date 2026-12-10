@@ -34,7 +34,7 @@ impl App {
         Ok(())
     }
 
-    /// This code was made by PlatonNovikov for his project `wastelander` (GPL3 License),
+    /// This code was made by PlatonNovikov for his project `wastelander` (GNU GPL v3 License),
     /// including the definition of the `Screen` trait
     pub fn handle_events(&mut self) -> Result<bool> {
         match event::read()? {
