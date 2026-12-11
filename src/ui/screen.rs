@@ -1,6 +1,7 @@
 use ratatui::{Frame, crossterm::event::KeyEvent};
 
 // This code was made by PlatonNovikov for his project `wastelander` (GNU GPL v3 License),
+// (slightly modified  code)
 // ====+#+====
 pub enum ScreenReturn {
     None,

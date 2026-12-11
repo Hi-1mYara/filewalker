@@ -2,14 +2,10 @@ use std::path::PathBuf;
 
 use ignore::WalkBuilder;
 use ratatui::{
-    crossterm::event::{self, KeyCode},
-    layout::{Constraint, Layout},
-    style::Modifier,
-    text::Line,
-    widgets::{Block, List, ListState, Paragraph},
+    crossterm::event::{self, KeyCode}, layout::{Constraint, Layout}, style::Modifier, text::{Line, Span, ToSpan}, widgets::{Block, List, ListState, Paragraph},
 };
 
-use crate::ui::screen::{Screen, ScreenReturn};
+use crate::{filesystem::file::Entry, ui::screen::{Screen, ScreenReturn}};
 
 pub(crate) struct BrowserScreen {
     pub(crate) dir: PathBuf,
@@ -39,9 +35,7 @@ impl Screen for BrowserScreen {
             })
             .collect::<String>();
 
-        let string = format!("{} | {}", self.selected, dir_string);
-
-        let current_dir = Paragraph::new(Line::from(string)).block(Block::bordered());
+        let current_dir = Paragraph::new(Line::from(dir_string)).block(Block::bordered());
         frame.render_widget(current_dir, cons[0]);
 
         let list = &self
