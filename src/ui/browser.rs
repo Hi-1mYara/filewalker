@@ -47,11 +47,14 @@ impl Screen for BrowserScreen {
                     None => String::from(".."),
                 };
 
-                if path.is_dir() {
+                let file = if path.is_dir() {
                     format!("{}/", last_bit)
                 } else {
                     last_bit
-                }
+                };
+
+                format!("{}    {}", file, Entry::from(path).get_file_type())
+
             })
             .collect::<List>()
             .highlight_style(Modifier::REVERSED)

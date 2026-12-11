@@ -1,37 +1,59 @@
-use std::{fs::{FileType, Metadata}, path::PathBuf};
+use std::{fmt::Display, io::ErrorKind, path::PathBuf};
 
-use pure_magic::{MagicDb, MagicSource};
+use infer::Type;
 
-#[derive(Debug, Default)]
-pub (crate) struct Entry {
+pub (crate) struct Entry<'a> {
     pub dir: PathBuf,
-    pub file_type: Option<String>
+    pub file_type: TypeOption<'a>
 }
 
-impl Entry {
-    pub fn get_file_icon(&self) -> String {
-        if let Some(file) = &self.file_type {
-            file.to_owned()
-        } else {
-            String::new()
-        }
+impl Entry<'_> {
+    pub fn get_file_type(&self) -> String {
+        self.file_type.to_string()
     }
 }
 
-impl From<&PathBuf> for Entry {
-    fn from(value: &PathBuf) -> Self {
-        let mut db = MagicDb::new();
-        // Create a MagicSource from a file
-        let rust_magic = if let Ok(open) = MagicSource::open(value) {
-            open
-        } else {
-            return Entry::default();
-        };
-        db.load(rust_magic);
+pub enum TypeOption<'a> {
+    Directory,
+    Type(Type),
+    NotDetected,
+    Custom(&'a str)
+}
 
-        // Detect file type
-        let magic = db.first_magic_file("src/lib.rs").unwrap();
-        
-        Self { dir: value.clone(), file_type: Some(magic.message()) }
+impl Display for TypeOption<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let string = match self {
+            TypeOption::Directory => "",
+            TypeOption::Type(t) => t.mime_type(),
+            TypeOption::NotDetected => "",
+            TypeOption::Custom(c) => *c
+        };
+        write!(f, "{}", string)
+    }
+}
+
+impl From<&PathBuf> for Entry<'_> {
+    fn from(value: &PathBuf) -> Self {        
+        Self { 
+            dir: value.to_owned(), 
+            file_type: {
+                match infer::get_from_path(value) {
+                    Ok(opt) => {
+                        if let Some(t) = opt {
+                            TypeOption::Type(t)
+                        } else {
+                            TypeOption::NotDetected
+                        }
+                    },
+                    Err(err) => {
+                        if let ErrorKind::IsADirectory = err.kind() {
+                            TypeOption::Directory
+                        } else {
+                            TypeOption::Custom("could not load file type")
+                        }
+                    },
+                }
+            }
+        }
     }
 }
