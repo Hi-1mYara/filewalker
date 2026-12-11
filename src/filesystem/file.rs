@@ -1,38 +1,69 @@
-use std::{fmt::Display, io::ErrorKind, path::PathBuf};
+use std::{borrow::Cow, ffi::OsStr, fmt::Display, io::ErrorKind, path::{Path, PathBuf}};
 
 use infer::Type;
 
-pub (crate) struct Entry<'a> {
-    pub dir: PathBuf,
-    pub file_type: TypeOption<'a>
+#[derive(Debug)]
+pub (crate) struct Entry {
+    pub(crate) dir: PathBuf,
+    file_type: TypeOption
 }
 
-impl Entry<'_> {
-    pub fn get_file_type(&self) -> String {
+impl Entry {
+    pub fn file_type(&self) -> String {
         self.file_type.to_string()
+    }
+
+    pub fn is_dir(&self) -> bool {
+        self.dir.is_dir()
+    }
+
+    pub fn dir(&self) -> &PathBuf {
+        &self.dir
+    }
+
+    pub fn file_name(&self) -> Option<&std::ffi::OsStr> {
+        self.dir.file_name()
     }
 }
 
-pub enum TypeOption<'a> {
+#[derive(Debug)]
+pub enum TypeOption {
     Directory,
     Type(Type),
     NotDetected,
-    Custom(&'a str)
+    Custom(String)
 }
 
-impl Display for TypeOption<'_> {
+impl Display for TypeOption {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let string = match self {
-            TypeOption::Directory => "",
-            TypeOption::Type(t) => t.mime_type(),
+            TypeOption::Directory => "dir",
+            TypeOption::Type(t) => t.extension(),
             TypeOption::NotDetected => "",
-            TypeOption::Custom(c) => *c
+            TypeOption::Custom(c) => c
         };
         write!(f, "{}", string)
     }
 }
 
-impl From<&PathBuf> for Entry<'_> {
+impl Display for Entry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let last_bit = match self.file_name() {
+            Some(name) => name.display().to_string(),
+            None => String::from(".."),
+        };
+        
+        let str = if self.is_dir() {
+            format!("{}/", last_bit)
+        } else {
+            self.dir.display().to_string()
+        };
+
+        write!(f, "{}", str)
+    }
+}
+
+impl From<&PathBuf> for Entry {
     fn from(value: &PathBuf) -> Self {        
         Self { 
             dir: value.to_owned(), 
@@ -42,18 +73,28 @@ impl From<&PathBuf> for Entry<'_> {
                         if let Some(t) = opt {
                             TypeOption::Type(t)
                         } else {
-                            TypeOption::NotDetected
+                            if let Some(extension) = value.extension() {
+                                TypeOption::Custom(extension.display().to_string())
+                            } else {
+                                TypeOption::NotDetected
+                            }
                         }
                     },
                     Err(err) => {
                         if let ErrorKind::IsADirectory = err.kind() {
                             TypeOption::Directory
                         } else {
-                            TypeOption::Custom("could not load file type")
+                            TypeOption::Custom("could not load file type".to_string())
                         }
                     },
                 }
             }
         }
+    }
+}
+
+impl From<&Path> for Entry {
+    fn from(value: &Path) -> Self {
+        Self::from(&value.to_path_buf())
     }
 }

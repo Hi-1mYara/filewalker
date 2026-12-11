@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use ignore::WalkBuilder;
 use ratatui::{
-    crossterm::event::{self, KeyCode}, layout::{Constraint, Layout}, style::Modifier, text::{Line, Span, ToSpan}, widgets::{Block, List, ListState, Paragraph},
+    crossterm::event::{self, KeyCode}, layout::{Alignment, Constraint, Layout}, style::Modifier, text::{Line, Span, ToSpan}, widgets::{Block, List, ListState, Paragraph},
 };
 
 use crate::{filesystem::file::Entry, ui::screen::{Screen, ScreenReturn}};
@@ -38,23 +38,18 @@ impl Screen for BrowserScreen {
         let current_dir = Paragraph::new(Line::from(dir_string)).block(Block::bordered());
         frame.render_widget(current_dir, cons[0]);
 
+        let list_parts = Layout::horizontal([
+            Constraint::Fill(2),
+            Constraint::Length(7),
+            Constraint::Fill(2)
+        ])
+        .split(cons[1]);
+
         let list = &self
             .get_dirs()
             .iter()
-            .map(|path| {
-                let last_bit = match path.file_name() {
-                    Some(name) => name.display().to_string(),
-                    None => String::from(".."),
-                };
-
-                let file = if path.is_dir() {
-                    format!("{}/", last_bit)
-                } else {
-                    last_bit
-                };
-
-                format!("{}    {}", file, Entry::from(path).get_file_type())
-
+            .map(|entry| {
+                Span::raw(entry.to_string())
             })
             .collect::<List>()
             .highlight_style(Modifier::REVERSED)
@@ -62,7 +57,18 @@ impl Screen for BrowserScreen {
             .block(Block::bordered());
 
         let mut state = ListState::default().with_selected(Some(self.selected));
-        frame.render_stateful_widget(list, cons[1], &mut state);
+        frame.render_stateful_widget(list, list_parts[0], &mut state);
+
+        let type_list = &self
+            .get_dirs()
+            .iter()
+            .map(|entry| {
+                Line::raw(entry.file_type()).alignment(Alignment::Center)
+            })
+            .collect::<List>()
+            .block(Block::bordered());
+
+        frame.render_stateful_widget(type_list, list_parts[1], &mut state);
     }
 
     fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
@@ -111,7 +117,7 @@ impl BrowserScreen {
         };
 
         if selected.is_dir() {
-            self.dir = selected.to_owned()
+            self.dir = selected.dir().to_owned()
         }
 
         self.selected = 0;
@@ -133,16 +139,17 @@ impl BrowserScreen {
 
     /// Gets a vector containing all the files and directories in
     /// the current directory
-    fn get_dirs(&self) -> Vec<PathBuf> {
+    fn get_dirs(&self) -> Vec<Entry> {
         let mut w = WalkBuilder::new(&self.dir)
             .max_depth(Some(1))
             .hidden(self.hide_hidden)
+            .ignore(false)
             .build()
             .flatten()
-            .map(|x| x.path().to_path_buf())
-            .collect::<Vec<PathBuf>>();
+            .map(|x| Entry::from(x.path()))
+            .collect::<Vec<Entry>>();
 
-        w.sort();
+        w.sort_by_key(|x| x.dir.clone());
         // removes the first directory in the list, which is just
         // the current directory
         w.remove(0);
