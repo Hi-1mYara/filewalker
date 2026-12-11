@@ -1,6 +1,7 @@
 use std::{
     fmt::Display,
-    io::ErrorKind,
+    fs::{self, File},
+    io::{self, ErrorKind, Read, read_to_string},
     path::{Path, PathBuf},
 };
 
@@ -71,28 +72,7 @@ impl From<&PathBuf> for Entry {
     fn from(value: &PathBuf) -> Self {
         Self {
             dir: value.to_owned(),
-            file_type: {
-                match infer::get_from_path(value) {
-                    Ok(opt) => {
-                        if let Some(t) = opt {
-                            TypeOption::Type(t)
-                        } else {
-                            if let Some(extension) = value.extension() {
-                                TypeOption::Custom(extension.display().to_string())
-                            } else {
-                                TypeOption::NotDetected
-                            }
-                        }
-                    }
-                    Err(err) => {
-                        if let ErrorKind::IsADirectory = err.kind() {
-                            TypeOption::Directory
-                        } else {
-                            TypeOption::Custom("could not load file type".to_string())
-                        }
-                    }
-                }
-            },
+            file_type: get_file_type(value),
         }
     }
 }
@@ -101,4 +81,40 @@ impl From<&Path> for Entry {
     fn from(value: &Path) -> Self {
         Self::from(&value.to_path_buf())
     }
+}
+
+fn get_file_type(path: &PathBuf) -> TypeOption {
+    match infer::get_from_path(path) {
+        Ok(opt) => {
+            if let Some(t) = opt {
+                TypeOption::Type(t)
+            } else {
+                if let Some(extension) = path.extension() {
+                    TypeOption::Custom(extension.display().to_string())
+                } else if is_text_file(path) {
+                    TypeOption::Custom(String::from("text"))
+                } else {
+                    TypeOption::NotDetected
+                }
+            }
+        }
+        Err(err) => {
+            if let ErrorKind::IsADirectory = err.kind() {
+                TypeOption::Directory
+            } else {
+                TypeOption::Custom("load err".to_string())
+            }
+        }
+    }
+}
+
+fn is_text_file(path: &PathBuf) -> bool {
+    let mut buf: &[u8] = &[0, 32];
+
+    let mut file = match File::open(path) {
+        Ok(f) => f,
+        Err(_) => return false,
+    };
+
+    read_to_string(buf).is_ok()
 }
