@@ -17,6 +17,7 @@ use crate::{
 pub(crate) struct BrowserScreen {
     pub(crate) dir: PathBuf,
     pub(crate) hide_hidden: bool,
+    pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
 }
 
@@ -48,12 +49,12 @@ impl Screen for BrowserScreen {
         let list_parts = Layout::horizontal([
             Constraint::Fill(2),
             Constraint::Length(15),
-            Constraint::Fill(2),
+            Constraint::Fill(1),
         ])
         .split(cons[1]);
 
         let list = &self
-            .get_dirs()
+            .entries
             .iter()
             .map(|entry| Span::raw(entry.to_string()))
             .collect::<List>()
@@ -65,7 +66,7 @@ impl Screen for BrowserScreen {
         frame.render_stateful_widget(list, list_parts[0], &mut state);
 
         let type_list = &self
-            .get_dirs()
+            .entries
             .iter()
             .map(|entry| Line::raw(entry.file_type()))
             .collect::<List>()
@@ -99,22 +100,22 @@ impl BrowserScreen {
         };
 
         Self {
-            dir: home_dir,
+            dir: home_dir.clone(),
             selected: 0,
+            entries: Self::get_dirs(&home_dir, true),
             hide_hidden: true,
         }
     }
 
     fn move_to_parent(&mut self) {
         self.dir.pop();
+        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
 
         self.selected = 0;
     }
 
     fn move_to_child(&mut self) {
-        let w = self.get_dirs();
-
-        let selected = match w.get(self.selected) {
+        let selected = match self.entries.get(self.selected) {
             Some(e) => e,
             None => return,
         };
@@ -122,6 +123,8 @@ impl BrowserScreen {
         if selected.is_dir() {
             self.dir = selected.dir().to_owned()
         }
+
+        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
 
         self.selected = 0;
     }
@@ -142,10 +145,10 @@ impl BrowserScreen {
 
     /// Gets a vector containing all the files and directories in
     /// the current directory
-    fn get_dirs(&self) -> Vec<Entry> {
-        let mut w = WalkBuilder::new(&self.dir)
+    fn get_dirs(dir: &PathBuf, hide: bool) -> Vec<Entry> {
+        let mut w = WalkBuilder::new(dir)
             .max_depth(Some(1))
-            .hidden(self.hide_hidden)
+            .hidden(hide)
             .ignore(false)
             .build()
             .flatten()
@@ -168,7 +171,7 @@ impl BrowserScreen {
 
     fn select_next(&mut self) {
         // loop to the first entry when going forward from the last
-        if self.selected == self.get_dirs().len() - 1 {
+        if self.selected == self.entries.len() - 1 {
             self.selected = 0;
         } else {
             self.selected += 1;
@@ -178,7 +181,7 @@ impl BrowserScreen {
     fn select_previous(&mut self) {
         // loop to the last entry when going back from the first
         if self.selected == 0 {
-            self.selected = self.get_dirs().len() - 1;
+            self.selected = self.entries.len() - 1;
         } else {
             self.selected -= 1;
         }
