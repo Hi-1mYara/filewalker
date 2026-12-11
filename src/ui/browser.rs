@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use ignore::WalkBuilder;
 use ratatui::{
-    crossterm::event::{self, KeyCode}, layout::{Alignment, Constraint, Layout}, style::Modifier, text::{Line, Span, ToSpan}, widgets::{Block, List, ListState, Paragraph},
+    crossterm::event::{self, KeyCode}, layout::{Alignment, Constraint, Layout}, style::Modifier, text::{Line, Span}, widgets::{Block, List, ListState, Paragraph},
 };
 
 use crate::{filesystem::file::Entry, ui::screen::{Screen, ScreenReturn}};
@@ -40,7 +40,7 @@ impl Screen for BrowserScreen {
 
         let list_parts = Layout::horizontal([
             Constraint::Fill(2),
-            Constraint::Length(7),
+            Constraint::Length(15),
             Constraint::Fill(2)
         ])
         .split(cons[1]);
@@ -63,7 +63,7 @@ impl Screen for BrowserScreen {
             .get_dirs()
             .iter()
             .map(|entry| {
-                Line::raw(entry.file_type()).alignment(Alignment::Center)
+                Line::raw(entry.file_type())
             })
             .collect::<List>()
             .block(Block::bordered());
@@ -149,7 +149,7 @@ impl BrowserScreen {
             .map(|x| Entry::from(x.path()))
             .collect::<Vec<Entry>>();
 
-        w.sort_by_key(|x| x.dir.clone());
+        w.sort_by_key(|x| (!x.is_dir(), x.dir.clone()));
         // removes the first directory in the list, which is just
         // the current directory
         w.remove(0);

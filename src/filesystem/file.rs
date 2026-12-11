@@ -1,4 +1,4 @@
-use std::{borrow::Cow, ffi::OsStr, fmt::Display, io::ErrorKind, path::{Path, PathBuf}};
+use std::{fmt::Display, io::ErrorKind, path::{Path, PathBuf}};
 
 use infer::Type;
 
@@ -56,7 +56,7 @@ impl Display for Entry {
         let str = if self.is_dir() {
             format!("{}/", last_bit)
         } else {
-            self.dir.display().to_string()
+            last_bit
         };
 
         write!(f, "{}", str)
