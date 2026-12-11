@@ -1,11 +1,15 @@
-use std::{fmt::Display, io::ErrorKind, path::{Path, PathBuf}};
+use std::{
+    fmt::Display,
+    io::ErrorKind,
+    path::{Path, PathBuf},
+};
 
 use infer::Type;
 
 #[derive(Debug)]
-pub (crate) struct Entry {
+pub(crate) struct Entry {
     pub(crate) dir: PathBuf,
-    file_type: TypeOption
+    file_type: TypeOption,
 }
 
 impl Entry {
@@ -31,7 +35,7 @@ pub enum TypeOption {
     Directory,
     Type(Type),
     NotDetected,
-    Custom(String)
+    Custom(String),
 }
 
 impl Display for TypeOption {
@@ -40,7 +44,7 @@ impl Display for TypeOption {
             TypeOption::Directory => "dir",
             TypeOption::Type(t) => t.extension(),
             TypeOption::NotDetected => "",
-            TypeOption::Custom(c) => c
+            TypeOption::Custom(c) => c,
         };
         write!(f, "{}", string)
     }
@@ -52,7 +56,7 @@ impl Display for Entry {
             Some(name) => name.display().to_string(),
             None => String::from(".."),
         };
-        
+
         let str = if self.is_dir() {
             format!("{}/", last_bit)
         } else {
@@ -64,9 +68,9 @@ impl Display for Entry {
 }
 
 impl From<&PathBuf> for Entry {
-    fn from(value: &PathBuf) -> Self {        
-        Self { 
-            dir: value.to_owned(), 
+    fn from(value: &PathBuf) -> Self {
+        Self {
+            dir: value.to_owned(),
             file_type: {
                 match infer::get_from_path(value) {
                     Ok(opt) => {
@@ -79,16 +83,16 @@ impl From<&PathBuf> for Entry {
                                 TypeOption::NotDetected
                             }
                         }
-                    },
+                    }
                     Err(err) => {
                         if let ErrorKind::IsADirectory = err.kind() {
                             TypeOption::Directory
                         } else {
                             TypeOption::Custom("could not load file type".to_string())
                         }
-                    },
+                    }
                 }
-            }
+            },
         }
     }
 }

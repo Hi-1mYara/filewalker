@@ -2,10 +2,17 @@ use std::path::PathBuf;
 
 use ignore::WalkBuilder;
 use ratatui::{
-    crossterm::event::{self, KeyCode}, layout::{Alignment, Constraint, Layout}, style::Modifier, text::{Line, Span}, widgets::{Block, List, ListState, Paragraph},
+    crossterm::event::{self, KeyCode},
+    layout::{Alignment, Constraint, Layout},
+    style::Modifier,
+    text::{Line, Span},
+    widgets::{Block, List, ListState, Paragraph},
 };
 
-use crate::{filesystem::file::Entry, ui::screen::{Screen, ScreenReturn}};
+use crate::{
+    filesystem::file::Entry,
+    ui::screen::{Screen, ScreenReturn},
+};
 
 pub(crate) struct BrowserScreen {
     pub(crate) dir: PathBuf,
@@ -41,16 +48,14 @@ impl Screen for BrowserScreen {
         let list_parts = Layout::horizontal([
             Constraint::Fill(2),
             Constraint::Length(15),
-            Constraint::Fill(2)
+            Constraint::Fill(2),
         ])
         .split(cons[1]);
 
         let list = &self
             .get_dirs()
             .iter()
-            .map(|entry| {
-                Span::raw(entry.to_string())
-            })
+            .map(|entry| Span::raw(entry.to_string()))
             .collect::<List>()
             .highlight_style(Modifier::REVERSED)
             .highlight_symbol("> ")
@@ -62,9 +67,7 @@ impl Screen for BrowserScreen {
         let type_list = &self
             .get_dirs()
             .iter()
-            .map(|entry| {
-                Line::raw(entry.file_type())
-            })
+            .map(|entry| Line::raw(entry.file_type()))
             .collect::<List>()
             .block(Block::bordered());
 
