@@ -7,6 +7,8 @@ use std::{
 
 use infer::Type;
 
+const NO_ICON: &str = " ";
+
 #[derive(Debug)]
 pub(crate) struct Entry {
     pub(crate) dir: PathBuf,
@@ -14,6 +16,21 @@ pub(crate) struct Entry {
 }
 
 impl Entry {
+    pub fn get_file_icon(&self) -> &str {
+        match &self.file_type {
+            TypeOption::Directory => "\u{f114}",
+            TypeOption::NotDetected => NO_ICON,
+            TypeOption::Type(t) => get_icon(t.extension()),
+            TypeOption::Custom(t) => {
+                match t {
+                    Some(str) => get_icon(str),
+                    None => NO_ICON,
+                }
+            },
+            TypeOption::Err(err) => "\u{e654}",
+        }
+    }
+
     pub fn file_type(&self) -> String {
         self.file_type.to_string()
     }
@@ -36,7 +53,8 @@ pub enum TypeOption {
     Directory,
     Type(Type),
     NotDetected,
-    Custom(String),
+    Custom(Option<String>),
+    Err(String)
 }
 
 impl Display for TypeOption {
@@ -44,8 +62,14 @@ impl Display for TypeOption {
         let string = match self {
             TypeOption::Directory => "dir",
             TypeOption::Type(t) => t.extension(),
-            TypeOption::NotDetected => "",
-            TypeOption::Custom(c) => c,
+            TypeOption::NotDetected => " ",
+            TypeOption::Custom(c) => {
+                match c {
+                    Some(ext) => ext,
+                    None => "text",
+                }
+            },
+            TypeOption::Err(err) => err
         };
         write!(f, "{}", string)
     }
@@ -64,7 +88,7 @@ impl Display for Entry {
             last_bit
         };
 
-        write!(f, "{}", str)
+        write!(f, "{} {}", self.get_file_icon(), str)
     }
 }
 
@@ -86,13 +110,11 @@ impl From<&Path> for Entry {
 fn get_file_type(path: &PathBuf) -> TypeOption {
     match infer::get_from_path(path) {
         Ok(opt) => {
-            if let Some(t) = opt {
-                TypeOption::Type(t)
+            if let Some(extension) = path.extension() && extension.to_str().unwrap().parse::<u32>().is_err() {
+                TypeOption::Custom(Some(extension.display().to_string()))
             } else {
-                if let Some(extension) = path.extension() {
-                    TypeOption::Custom(extension.display().to_string())
-                } else if is_text_file(path) {
-                    TypeOption::Custom(String::from("text"))
+                if let Some(t) = opt {
+                    TypeOption::Type(t)
                 } else {
                     TypeOption::NotDetected
                 }
@@ -102,7 +124,7 @@ fn get_file_type(path: &PathBuf) -> TypeOption {
             if let ErrorKind::IsADirectory = err.kind() {
                 TypeOption::Directory
             } else {
-                TypeOption::Custom("load err".to_string())
+                TypeOption::Err("load err".to_string())
             }
         }
     }
@@ -117,4 +139,49 @@ fn is_text_file(path: &PathBuf) -> bool {
     };
 
     read_to_string(buf).is_ok()
+}
+
+fn get_icon(ext: &str) -> &str {
+    match ext {
+        "iso" => NO_ICON,
+        "sig" => NO_ICON,
+        "blend" => NO_ICON,
+        
+        "html" | "htm" => NO_ICON,
+        "sqlite" | "sql" => NO_ICON,
+        "h" => NO_ICON,
+        "rs" => "\u{e7a8}",
+        "csproj" => NO_ICON,
+        "py" => NO_ICON,
+        "gd" => NO_ICON,
+        "jar" => NO_ICON,
+        
+        "dat" => NO_ICON,
+        "xml" => NO_ICON,
+        "json" => NO_ICON,
+        "config" => NO_ICON,
+        "info" => NO_ICON,
+        
+        "odt" => NO_ICON,
+        "pdf" | "Pdf" => NO_ICON,
+        "docx" => "\u{e6a5}",
+        "pptx" => NO_ICON,
+        "xlsx" => NO_ICON,
+
+        "3ds" => NO_ICON,
+        "godot" => NO_ICON,
+        
+        "jpeg" => NO_ICON,
+        "png" => NO_ICON,
+        "avif" => NO_ICON,
+
+        "zip" => NO_ICON,
+
+        "exe" => NO_ICON,
+        "AppImage" => NO_ICON,
+        "com" => NO_ICON,
+        "bat" => NO_ICON,
+        "msi" => NO_ICON,
+        _ => NO_ICON,
+    }
 }

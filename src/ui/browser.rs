@@ -53,14 +53,17 @@ impl Screen for BrowserScreen {
         ])
         .split(cons[1]);
 
-        let list = &self
+        let list = if !self.entries.is_empty() {
+            self
             .entries
             .iter()
             .map(|entry| Span::raw(entry.to_string()))
             .collect::<List>()
             .highlight_style(Modifier::REVERSED)
             .highlight_symbol("> ")
-            .block(Block::bordered());
+        } else {
+            List::new(["This directory is empty"])
+        }.block(Block::bordered());
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(list, list_parts[0], &mut state);
