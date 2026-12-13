@@ -1,6 +1,7 @@
-use std::path::PathBuf;
+use std::{fs, path::{Path, PathBuf}};
 
 use ignore::WalkBuilder;
+use log::warn;
 use ratatui::{
     crossterm::event::{self, KeyCode},
     layout::{Alignment, Constraint, Layout},
@@ -10,8 +11,7 @@ use ratatui::{
 };
 
 use crate::{
-    filesystem::file::Entry,
-    ui::screen::{Screen, ScreenReturn},
+    app::App, filesystem::file::Entry, ui::screen::{Screen, ScreenReturn},
 };
 
 pub(crate) struct BrowserScreen {
@@ -19,6 +19,7 @@ pub(crate) struct BrowserScreen {
     pub(crate) hide_hidden: bool,
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
+    pub(crate) forbidden_paths: Vec<PathBuf>
 }
 
 impl Screen for BrowserScreen {
@@ -107,6 +108,25 @@ impl BrowserScreen {
             selected: 0,
             entries: Self::get_dirs(&home_dir, true),
             hide_hidden: true,
+            forbidden_paths: {
+                let path = Path::new("forbid_list");
+
+                match fs::read_to_string(path) {
+                    Ok(c) => {
+                        match serde_json::from_str(&c) {
+                            Ok(v) => v,
+                            Err(err) => {
+                                warn!("Failed to load forbidden path list: {}", err);
+                                vec![PathBuf::new()]
+                            },
+                        }
+                    },
+                    Err(err) => {
+                        warn!("Failed to load forbidden path list: {}", err);
+                        vec![PathBuf::new()]
+                    },
+                }
+            }
         }
     }
 
@@ -123,13 +143,11 @@ impl BrowserScreen {
             None => return,
         };
 
-        if selected.is_dir() {
-            self.dir = selected.dir().to_owned()
+        if selected.is_dir() && !self.is_forbidden_dir(selected) {
+            self.dir = selected.dir().to_owned();
+            self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
+            self.selected = 0;
         }
-
-        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
-
-        self.selected = 0;
     }
 
     fn toggle_hidden(&mut self) {
@@ -167,6 +185,9 @@ impl BrowserScreen {
         w
     }
 
+    fn is_forbidden_dir(&self, dir: &Entry) -> bool {
+        self.forbidden_paths.contains(dir.dir())
+    }
     /// Attemps to set the current directory to the user's
     /// home directory
     fn go_home(&mut self) {
