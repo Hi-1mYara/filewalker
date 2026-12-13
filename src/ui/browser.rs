@@ -11,7 +11,7 @@ use ratatui::{
 };
 
 use crate::{
-    app::App, filesystem::file::Entry, ui::screen::{Screen, ScreenReturn},
+    app::App, filesystem::file::{Entry, TypeOption}, ui::screen::{Screen, ScreenReturn},
 };
 
 pub(crate) struct BrowserScreen {
@@ -72,7 +72,7 @@ impl Screen for BrowserScreen {
         let type_list = &self
             .entries
             .iter()
-            .map(|entry| Line::raw(entry.file_type()))
+            .map(|entry| Line::raw(entry.file_type().to_string()))
             .collect::<List>()
             .block(Block::bordered());
 
@@ -143,7 +143,7 @@ impl BrowserScreen {
             None => return,
         };
 
-        if selected.is_dir() && !self.is_forbidden_dir(selected) {
+        if self.can_move(selected) {
             self.dir = selected.dir().to_owned();
             self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
             self.selected = 0;
@@ -186,9 +186,17 @@ impl BrowserScreen {
         w
     }
 
-    fn is_forbidden_dir(&self, dir: &Entry) -> bool {
-        self.forbidden_paths.contains(dir.dir())
+    fn can_move(&self, dir: &Entry) -> bool {
+        dir.is_dir() &&
+        (
+            self.forbidden_paths.contains(dir.dir()) ||
+            match dir.file_type() {
+                TypeOption::Err(_) => false,
+                _ => true,
+            }
+        )
     }
+
     /// Attemps to set the current directory to the user's
     /// home directory
     fn go_home(&mut self) {

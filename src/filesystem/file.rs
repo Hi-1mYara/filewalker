@@ -31,8 +31,8 @@ impl Entry {
         }
     }
 
-    pub fn file_type(&self) -> String {
-        self.file_type.to_string()
+    pub fn file_type(&self) -> &TypeOption {
+        &self.file_type
     }
 
     pub fn is_dir(&self) -> bool {
