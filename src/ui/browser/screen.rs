@@ -15,7 +15,10 @@ use ratatui::{
 
 use crate::{
     filesystem::file::{Entry, TypeOption},
-    ui::screen::{Screen, ScreenReturn, SubScreen},
+    ui::{
+        browser::search::SearchScreen,
+        screen::{Screen, ScreenReturn, SubScreen},
+    },
 };
 
 pub(crate) struct BrowserScreen {
@@ -83,6 +86,10 @@ impl Screen for BrowserScreen {
             .block(Block::default().borders(Borders::RIGHT | Borders::TOP | Borders::BOTTOM));
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
+
+        if let Some(sub_screen) = &self.submenu {
+            sub_screen.draw(frame);
+        }
     }
 
     fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
@@ -99,6 +106,7 @@ impl Screen for BrowserScreen {
                 KeyCode::Down => self.select_next(),
                 KeyCode::Char('h') => self.toggle_hidden(),
                 KeyCode::Char('w') => self.go_home(),
+                KeyCode::Char('s') => self.search(),
                 _ => result = ScreenReturn::None,
             }
         }
@@ -204,7 +212,7 @@ impl BrowserScreen {
 
     // Checks if the selected entry can be moved to, including the
     fn can_move(&self, dir: &Entry) -> bool {
-        self.dir().is_dir() &&
+        dir.is_dir() &&
             // no clue how this one works but it does
             !self.forbidden_paths.contains(dir.dir())
     }
@@ -241,5 +249,9 @@ impl BrowserScreen {
         } else {
             self.selected -= 1;
         }
+    }
+
+    fn search(&mut self) {
+        self.submenu = Some(Box::new(SearchScreen::default()))
     }
 }
