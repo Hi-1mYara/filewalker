@@ -27,7 +27,7 @@ pub(crate) struct BrowserScreen {
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
     pub(crate) forbidden_paths: Vec<PathBuf>,
-    pub(crate) submenu: Option<Box<dyn SubScreen<()>>>,
+    pub(crate) submenu: Option<Box<dyn SubScreen<Option<()>>>>,
 }
 
 impl Screen for BrowserScreen {
@@ -96,7 +96,9 @@ impl Screen for BrowserScreen {
         let mut result = ScreenReturn::None;
 
         if let Some(sub_screen) = &mut self.submenu {
-            sub_screen.handle_input(key);
+            if sub_screen.handle_input(key).is_some() {
+                self.submenu = None
+            }
         } else {
             match key.code {
                 KeyCode::Char('q') => result = ScreenReturn::Exit,
