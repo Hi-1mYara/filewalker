@@ -173,6 +173,7 @@ impl BrowserScreen {
     }
 
     fn select_next(&mut self) {
+        if self.entries.len() <= 1 { return; }
         // loop to the first entry when going forward from the last
         if self.selected == self.entries.len() - 1 {
             self.selected = 0;
@@ -182,6 +183,7 @@ impl BrowserScreen {
     }
 
     fn select_previous(&mut self) {
+        if self.entries.len() <= 1 { return; }
         // loop to the last entry when going back from the first
         if self.selected == 0 {
             self.selected = self.entries.len() - 1;
