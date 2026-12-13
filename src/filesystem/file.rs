@@ -1,5 +1,8 @@
 use std::{
-    error::Error, fmt::Display, fs::{self, File}, io::{self, ErrorKind, Read, read_to_string}, path::{Path, PathBuf},
+    error::Error,
+    fmt::Display,
+    io::ErrorKind,
+    path::{Path, PathBuf},
 };
 
 use infer::Type;
@@ -18,13 +21,11 @@ impl Entry {
             TypeOption::Directory => "\u{f114}",
             TypeOption::NotDetected => NO_ICON,
             TypeOption::Type(t) => get_icon(t.extension()),
-            TypeOption::Custom(t) => {
-                match t {
-                    Some(str) => get_icon(str),
-                    None => NO_ICON,
-                }
+            TypeOption::Custom(t) => match t {
+                Some(str) => get_icon(str),
+                None => NO_ICON,
             },
-            TypeOption::Err(err) => "\u{e654}",
+            TypeOption::Err(_) => "\u{e654}",
         }
     }
 
@@ -51,7 +52,7 @@ pub enum TypeOption {
     Type(Type),
     NotDetected,
     Custom(Option<String>),
-    Err(Box<dyn Error>)
+    Err(Box<dyn Error>),
 }
 
 impl Display for TypeOption {
@@ -60,13 +61,11 @@ impl Display for TypeOption {
             TypeOption::Directory => "dir",
             TypeOption::Type(t) => t.extension(),
             TypeOption::NotDetected => " ",
-            TypeOption::Custom(c) => {
-                match c {
-                    Some(ext) => ext,
-                    None => "text",
-                }
+            TypeOption::Custom(c) => match c {
+                Some(ext) => ext,
+                None => "text",
             },
-            TypeOption::Err(err) => &err.to_string()
+            TypeOption::Err(err) => &err.to_string(),
         };
         write!(f, "{}", string)
     }
@@ -107,7 +106,9 @@ impl From<&Path> for Entry {
 fn get_file_type(path: &PathBuf) -> TypeOption {
     match infer::get_from_path(path) {
         Ok(opt) => {
-            if let Some(extension) = path.extension() && extension.to_str().unwrap().parse::<u32>().is_err() {
+            if let Some(extension) = path.extension()
+                && extension.to_str().unwrap().parse::<u32>().is_err()
+            {
                 TypeOption::Custom(Some(extension.display().to_string()))
             } else {
                 if let Some(t) = opt {
@@ -127,16 +128,16 @@ fn get_file_type(path: &PathBuf) -> TypeOption {
     }
 }
 
-fn is_text_file(path: &PathBuf) -> bool {
-    let mut buf: &[u8] = &[0, 32];
+// fn is_text_file(path: &PathBuf) -> bool {
+//     let mut buf: &[u8] = &[0, 32];
 
-    let mut file = match File::open(path) {
-        Ok(f) => f,
-        Err(_) => return false,
-    };
+//     let mut file = match File::open(path) {
+//         Ok(f) => f,
+//         Err(_) => return false,
+//     };
 
-    read_to_string(buf).is_ok()
-}
+//     read_to_string(buf).is_ok()
+// }
 
 /// Uses nerd_fonts: https://www.nerdfonts.com/cheat-sheet
 fn get_icon(ext: &str) -> &str {
@@ -151,7 +152,7 @@ fn get_icon(ext: &str) -> &str {
         "iso" => "\u{ede9}",
         "sig" => "\u{ee7f}",
         "blend" => NO_ICON,
-        
+
         "html" | "htm" => "\u{e919}",
         "sqlite" | "sql" => "\u{e8b0}",
         "c" => "\u{e61e}",
@@ -163,14 +164,14 @@ fn get_icon(ext: &str) -> &str {
         "py" => "\u{ec39}",
         "gd" => "\u{e7ee}",
         "jar" => "\u{e738}",
-        
+
         "dat" => NO_ICON,
         "xml" => "\u{f05c0}",
         "json" => NO_ICON,
         "config" => NO_ICON,
         "info" => "\u{e66a}",
         "txt" | "text" => "\u{f09a8}",
-        
+
         "odt" => NO_ICON,
         "pdf" => "\u{f1c1}",
         "docx" => "\u{e6a5}",
@@ -179,7 +180,7 @@ fn get_icon(ext: &str) -> &str {
 
         "3ds" => NO_ICON,
         "godot" => NO_ICON,
-        
+
         "jpeg" | "jpg" | "png" | "avif" => "\u{f03e}",
         "svg" => "\u{e698}",
         "gif" => "\u{f0d78}",

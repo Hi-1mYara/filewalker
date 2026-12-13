@@ -1,17 +1,21 @@
-use std::{fs, path::{Path, PathBuf}};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 use ignore::WalkBuilder;
 use log::warn;
 use ratatui::{
     crossterm::event::{self, KeyCode},
-    layout::{Alignment, Constraint, Layout},
+    layout::{Constraint, Layout},
     style::Modifier,
     text::{Line, Span},
     widgets::{Block, List, ListState, Paragraph},
 };
 
 use crate::{
-    app::App, filesystem::file::{Entry, TypeOption}, ui::screen::{Screen, ScreenReturn},
+    filesystem::file::{Entry, TypeOption},
+    ui::screen::{Screen, ScreenReturn},
 };
 
 pub(crate) struct BrowserScreen {
@@ -19,7 +23,7 @@ pub(crate) struct BrowserScreen {
     pub(crate) hide_hidden: bool,
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
-    pub(crate) forbidden_paths: Vec<PathBuf>
+    pub(crate) forbidden_paths: Vec<PathBuf>,
 }
 
 impl Screen for BrowserScreen {
@@ -55,16 +59,16 @@ impl Screen for BrowserScreen {
         .split(cons[1]);
 
         let list = if !self.entries.is_empty() {
-            self
-            .entries
-            .iter()
-            .map(|entry| Span::raw(entry.to_string()))
-            .collect::<List>()
-            .highlight_style(Modifier::REVERSED)
-            .highlight_symbol("> ")
+            self.entries
+                .iter()
+                .map(|entry| Span::raw(entry.to_string()))
+                .collect::<List>()
+                .highlight_style(Modifier::REVERSED)
+                .highlight_symbol("> ")
         } else {
             List::new(["This directory is empty"])
-        }.block(Block::bordered());
+        }
+        .block(Block::bordered());
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(list, list_parts[0], &mut state);
@@ -81,7 +85,7 @@ impl Screen for BrowserScreen {
 
     fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
         let mut result = ScreenReturn::None;
-        
+
         match key.code {
             KeyCode::Char('q') => result = ScreenReturn::Exit,
             KeyCode::Left => self.move_to_parent(),
@@ -90,7 +94,7 @@ impl Screen for BrowserScreen {
             KeyCode::Down => self.select_next(),
             KeyCode::Char('h') => self.toggle_hidden(),
             KeyCode::Char('w') => self.go_home(),
-            _ => result = ScreenReturn::None
+            _ => result = ScreenReturn::None,
         }
 
         result
@@ -114,21 +118,19 @@ impl BrowserScreen {
                 let path = Path::new("forbid_list");
 
                 match fs::read_to_string(path) {
-                    Ok(c) => {
-                        match serde_json::from_str(&c) {
-                            Ok(v) => v,
-                            Err(err) => {
-                                warn!("Failed to load forbidden path list: {}", err);
-                                vec![PathBuf::new()]
-                            },
+                    Ok(c) => match serde_json::from_str(&c) {
+                        Ok(v) => v,
+                        Err(err) => {
+                            warn!("Failed to load forbidden path list: {}", err);
+                            vec![PathBuf::new()]
                         }
                     },
                     Err(err) => {
                         warn!("Failed to load forbidden path list: {}", err);
                         vec![PathBuf::new()]
-                    },
+                    }
                 }
-            }
+            },
         }
     }
 
@@ -210,7 +212,9 @@ impl BrowserScreen {
 
     // Select the next entry, with loopback from the last entry
     fn select_next(&mut self) {
-        if self.entries.len() <= 1 { return; }
+        if self.entries.len() <= 1 {
+            return;
+        }
         // loop to the first entry when going forward from the last
         if self.selected == self.entries.len() - 1 {
             self.selected = 0;
@@ -221,7 +225,9 @@ impl BrowserScreen {
 
     // Select the previous entry, with loopback from the first entry
     fn select_previous(&mut self) {
-        if self.entries.len() <= 1 { return; }
+        if self.entries.len() <= 1 {
+            return;
+        }
         // loop to the last entry when going back from the first
         if self.selected == 0 {
             self.selected = self.entries.len() - 1;

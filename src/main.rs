@@ -1,6 +1,4 @@
-#![allow(unused)]
-
-use std::{fs::File, io::Write, path::PathBuf};
+// #![allow(unused)]
 
 use anyhow::Result;
 
@@ -11,7 +9,7 @@ mod filesystem;
 mod ui;
 
 fn main() -> Result<()> {
-    env_logger::builder().build();
+    let _ = env_logger::builder().build();
 
     let terminal = ratatui::init();
 
