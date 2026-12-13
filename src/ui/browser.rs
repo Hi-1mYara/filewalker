@@ -190,10 +190,7 @@ impl BrowserScreen {
         dir.is_dir() &&
         (
             self.forbidden_paths.contains(dir.dir()) ||
-            match dir.file_type() {
-                TypeOption::Err(_) => false,
-                _ => true,
-            }
+            matches!(dir.file_type(), TypeOption::Directory)
         )
     }
 
