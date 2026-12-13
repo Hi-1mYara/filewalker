@@ -1,8 +1,5 @@
 use std::{
-    fmt::Display,
-    fs::{self, File},
-    io::{self, ErrorKind, Read, read_to_string},
-    path::{Path, PathBuf},
+    error::Error, fmt::Display, fs::{self, File}, io::{self, ErrorKind, Read, read_to_string}, path::{Path, PathBuf},
 };
 
 use infer::Type;
@@ -54,7 +51,7 @@ pub enum TypeOption {
     Type(Type),
     NotDetected,
     Custom(Option<String>),
-    Err(String)
+    Err(Box<dyn Error>)
 }
 
 impl Display for TypeOption {
@@ -69,7 +66,7 @@ impl Display for TypeOption {
                     None => "text",
                 }
             },
-            TypeOption::Err(err) => err
+            TypeOption::Err(err) => &err.to_string()
         };
         write!(f, "{}", string)
     }
@@ -124,7 +121,7 @@ fn get_file_type(path: &PathBuf) -> TypeOption {
             if let ErrorKind::IsADirectory = err.kind() {
                 TypeOption::Directory
             } else {
-                TypeOption::Err("load err".to_string())
+                TypeOption::Err(Box::new(err))
             }
         }
     }
