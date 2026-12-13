@@ -150,6 +150,7 @@ impl BrowserScreen {
         }
     }
 
+    /// toggles the showing of hidden files
     fn toggle_hidden(&mut self) {
         self.hide_hidden = !self.hide_hidden;
 
@@ -186,9 +187,11 @@ impl BrowserScreen {
         w
     }
 
+    // Checks if the selected entry can be moved to, including the
     fn can_move(&self, dir: &Entry) -> bool {
         dir.is_dir() &&
         (
+            // no clue how this one works but it does
             self.forbidden_paths.contains(dir.dir()) ||
             matches!(dir.file_type(), TypeOption::Directory)
         )
@@ -202,6 +205,7 @@ impl BrowserScreen {
         }
     }
 
+    // Select the next entry, with loopback from the last entry
     fn select_next(&mut self) {
         if self.entries.len() <= 1 { return; }
         // loop to the first entry when going forward from the last
@@ -212,6 +216,7 @@ impl BrowserScreen {
         }
     }
 
+    // Select the previous entry, with loopback from the first entry
     fn select_previous(&mut self) {
         if self.entries.len() <= 1 { return; }
         // loop to the last entry when going back from the first
