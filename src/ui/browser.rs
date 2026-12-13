@@ -10,12 +10,12 @@ use ratatui::{
     layout::{Constraint, Layout},
     style::Modifier,
     text::{Line, Span},
-    widgets::{Block, List, ListState, Paragraph},
+    widgets::{Block, Borders, List, ListState, Paragraph},
 };
 
 use crate::{
     filesystem::file::{Entry, TypeOption},
-    ui::screen::{Screen, ScreenReturn},
+    ui::screen::{Screen, ScreenReturn, SubScreen},
 };
 
 pub(crate) struct BrowserScreen {
@@ -24,6 +24,7 @@ pub(crate) struct BrowserScreen {
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
     pub(crate) forbidden_paths: Vec<PathBuf>,
+    pub(crate) submenu: Option<Box<dyn SubScreen<()>>>,
 }
 
 impl Screen for BrowserScreen {
@@ -63,12 +64,12 @@ impl Screen for BrowserScreen {
                 .iter()
                 .map(|entry| Span::raw(entry.to_string()))
                 .collect::<List>()
-                .highlight_style(Modifier::REVERSED)
+                .highlight_style(Modifier::BOLD)
                 .highlight_symbol("> ")
         } else {
             List::new(["This directory is empty"])
         }
-        .block(Block::bordered());
+        .block(Block::default().borders(Borders::LEFT | Borders::TOP | Borders::BOTTOM));
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(list, list_parts[0], &mut state);
@@ -78,7 +79,8 @@ impl Screen for BrowserScreen {
             .iter()
             .map(|entry| Line::raw(entry.file_type().to_string()))
             .collect::<List>()
-            .block(Block::bordered());
+            .highlight_style(Modifier::BOLD)
+            .block(Block::default().borders(Borders::RIGHT | Borders::TOP | Borders::BOTTOM));
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
     }
@@ -86,15 +88,19 @@ impl Screen for BrowserScreen {
     fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
         let mut result = ScreenReturn::None;
 
-        match key.code {
-            KeyCode::Char('q') => result = ScreenReturn::Exit,
-            KeyCode::Left => self.move_to_parent(),
-            KeyCode::Right => self.move_to_child(),
-            KeyCode::Up => self.select_previous(),
-            KeyCode::Down => self.select_next(),
-            KeyCode::Char('h') => self.toggle_hidden(),
-            KeyCode::Char('w') => self.go_home(),
-            _ => result = ScreenReturn::None,
+        if let Some(sub_screen) = &mut self.submenu {
+            sub_screen.handle_input(key);
+        } else {
+            match key.code {
+                KeyCode::Char('q') => result = ScreenReturn::Exit,
+                KeyCode::Left => self.move_to_parent(),
+                KeyCode::Right => self.move_to_child(),
+                KeyCode::Up => self.select_previous(),
+                KeyCode::Down => self.select_next(),
+                KeyCode::Char('h') => self.toggle_hidden(),
+                KeyCode::Char('w') => self.go_home(),
+                _ => result = ScreenReturn::None,
+            }
         }
 
         result
@@ -131,6 +137,7 @@ impl BrowserScreen {
                     }
                 }
             },
+            submenu: None,
         }
     }
 
