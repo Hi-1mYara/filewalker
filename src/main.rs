@@ -1,4 +1,5 @@
-// #![allow(unused)]
+#![warn(clippy::unwrap_used)]
+#![allow(dead_code)]
 
 use anyhow::Result;
 

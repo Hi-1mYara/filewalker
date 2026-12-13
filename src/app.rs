@@ -25,7 +25,12 @@ impl App {
 
     pub fn run(&mut self, mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
         loop {
-            terminal.draw(|frame| self.screen.last().unwrap().draw(frame))?;
+            terminal.draw(|frame| {
+                self.screen
+                    .last()
+                    .expect("there should be a screen to draw")
+                    .draw(frame)
+            })?;
             if self.handle_events()? {
                 break;
             };
@@ -39,7 +44,12 @@ impl App {
     pub fn handle_events(&mut self) -> Result<bool> {
         match event::read()? {
             Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
-                match self.screen.last_mut().unwrap().handle_input(key_event) {
+                match self
+                    .screen
+                    .last_mut()
+                    .expect("there should be a screen to draw")
+                    .handle_input(key_event)
+                {
                     ScreenReturn::PushScreen(screen) => self.screen.push(screen),
                     ScreenReturn::ReplaceScreen(screen) => {
                         let _ = self.screen.pop();

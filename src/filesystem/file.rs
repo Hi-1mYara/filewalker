@@ -107,7 +107,11 @@ fn get_file_type(path: &PathBuf) -> TypeOption {
     match infer::get_from_path(path) {
         Ok(opt) => {
             if let Some(extension) = path.extension()
-                && extension.to_str().unwrap().parse::<u32>().is_err()
+                && extension
+                    .to_str()
+                    .expect("file extention should convert cleanly")
+                    .parse::<u32>()
+                    .is_err()
             {
                 TypeOption::Custom(Some(extension.display().to_string()))
             } else {
