@@ -136,6 +136,7 @@ impl BrowserScreen {
         self.hide_hidden = !self.hide_hidden;
 
         self.selected = 0;
+        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
     }
 
     fn dir(&self) -> &PathBuf {
@@ -166,6 +167,8 @@ impl BrowserScreen {
         w
     }
 
+    /// Attemps to set the current directory to the user's
+    /// home directory
     fn go_home(&mut self) {
         if let Some(home_dir) = dirs::home_dir() {
             self.dir = home_dir
