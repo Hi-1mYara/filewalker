@@ -141,47 +141,60 @@ fn is_text_file(path: &PathBuf) -> bool {
     read_to_string(buf).is_ok()
 }
 
+/// Uses nerd_fonts: https://www.nerdfonts.com/cheat-sheet
 fn get_icon(ext: &str) -> &str {
+    const EXECUTABLE_ICON: &str = "\u{f0675}";
+
+    // convert to lowercase to avoid having to check
+    // for "JPG" vs "jpg" and the like
+    let ext = ext.to_lowercase();
+    let ext = ext.as_str();
+
     match ext {
-        "iso" => NO_ICON,
-        "sig" => NO_ICON,
+        "iso" => "\u{ede9}",
+        "sig" => "\u{ee7f}",
         "blend" => NO_ICON,
         
-        "html" | "htm" => NO_ICON,
-        "sqlite" | "sql" => NO_ICON,
-        "h" => NO_ICON,
+        "html" | "htm" => "\u{e919}",
+        "sqlite" | "sql" => "\u{e8b0}",
+        "c" => "\u{e61e}",
+        "cpp" => "\u{e61d}",
+        "cs" => "\u{e7b2}",
+        "h" => "\u{e61e}",
         "rs" => "\u{e7a8}",
-        "csproj" => NO_ICON,
-        "py" => NO_ICON,
-        "gd" => NO_ICON,
-        "jar" => NO_ICON,
+        "csproj" => "\u{e70c}",
+        "py" => "\u{ec39}",
+        "gd" => "\u{e7ee}",
+        "jar" => "\u{e738}",
         
         "dat" => NO_ICON,
-        "xml" => NO_ICON,
+        "xml" => "\u{f05c0}",
         "json" => NO_ICON,
         "config" => NO_ICON,
-        "info" => NO_ICON,
+        "info" => "\u{e66a}",
+        "txt" | "text" => "\u{f09a8}",
         
         "odt" => NO_ICON,
-        "pdf" | "Pdf" => NO_ICON,
+        "pdf" => "\u{f1c1}",
         "docx" => "\u{e6a5}",
-        "pptx" => NO_ICON,
-        "xlsx" => NO_ICON,
+        "pptx" => "\u{f1390}",
+        "xlsx" => "\u{f138f}",
 
         "3ds" => NO_ICON,
         "godot" => NO_ICON,
         
-        "jpeg" => NO_ICON,
-        "png" => NO_ICON,
-        "avif" => NO_ICON,
+        "jpeg" | "jpg" | "png" | "avif" => "\u{f03e}",
+        "svg" => "\u{e698}",
+        "gif" => "\u{f0d78}",
 
-        "zip" => NO_ICON,
+        "zip" => "\u{f410}",
 
-        "exe" => NO_ICON,
-        "AppImage" => NO_ICON,
-        "com" => NO_ICON,
-        "bat" => NO_ICON,
-        "msi" => NO_ICON,
+        "exe" => EXECUTABLE_ICON,
+        "AppImage" => EXECUTABLE_ICON,
+        "com" => EXECUTABLE_ICON,
+        "bat" => EXECUTABLE_ICON,
+        "msi" => EXECUTABLE_ICON,
+        "elf" => EXECUTABLE_ICON,
         _ => NO_ICON,
     }
 }

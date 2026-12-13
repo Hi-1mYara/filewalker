@@ -80,18 +80,20 @@ impl Screen for BrowserScreen {
     }
 
     fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
+        let mut result = ScreenReturn::None;
+        
         match key.code {
-            KeyCode::Char('q') => return ScreenReturn::Exit,
+            KeyCode::Char('q') => result = ScreenReturn::Exit,
             KeyCode::Left => self.move_to_parent(),
             KeyCode::Right => self.move_to_child(),
             KeyCode::Up => self.select_previous(),
             KeyCode::Down => self.select_next(),
             KeyCode::Char('h') => self.toggle_hidden(),
             KeyCode::Char('w') => self.go_home(),
-            _ => return ScreenReturn::None,
+            _ => result = ScreenReturn::None
         }
 
-        ScreenReturn::None
+        result
     }
 }
 
@@ -143,6 +145,10 @@ impl BrowserScreen {
             None => return,
         };
 
+        if let TypeOption::Err(_) = selected.file_type() {
+            return;
+        }
+
         if self.can_move(selected) {
             self.dir = selected.dir().to_owned();
             self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
@@ -189,12 +195,9 @@ impl BrowserScreen {
 
     // Checks if the selected entry can be moved to, including the
     fn can_move(&self, dir: &Entry) -> bool {
-        dir.is_dir() &&
-        (
+        self.dir().is_dir() &&
             // no clue how this one works but it does
-            self.forbidden_paths.contains(dir.dir()) ||
-            matches!(dir.file_type(), TypeOption::Directory)
-        )
+            !self.forbidden_paths.contains(dir.dir())
     }
 
     /// Attemps to set the current directory to the user's
