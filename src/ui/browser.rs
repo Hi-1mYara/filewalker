@@ -178,9 +178,10 @@ impl BrowserScreen {
             .collect::<Vec<Entry>>();
 
         w.sort_by_key(|x| (!x.is_dir(), x.dir.clone()));
-        // removes the first directory in the list, which is just
-        // the current directory
-        w.remove(0);
+        // removes the current directory
+        if let Some(position) = w.iter().position(|x| x.dir() == dir) {
+            w.remove(position);
+        }
 
         w
     }

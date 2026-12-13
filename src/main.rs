@@ -11,6 +11,8 @@ mod filesystem;
 mod ui;
 
 fn main() -> Result<()> {
+    env_logger::builder().build();
+
     let terminal = ratatui::init();
 
     let app = App::new().run(terminal);
