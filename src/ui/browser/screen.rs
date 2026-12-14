@@ -7,8 +7,7 @@ use ignore::WalkBuilder;
 use log::warn;
 use ratatui::{
     crossterm::event::{self, KeyCode},
-    layout::{Constraint, Layout},
-    style::Modifier,
+    layout::{Alignment, Constraint, Layout},
     text::{Line, Span},
     widgets::{Block, Borders, List, ListState, Paragraph},
 };
@@ -16,7 +15,7 @@ use ratatui::{
 use crate::{
     filesystem::file::{Entry, TypeOption},
     ui::{
-        browser::search::SearchScreen,
+        browser::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL, search::SearchScreen},
         screen::{Screen, ScreenReturn, SubScreen},
     },
 };
@@ -56,9 +55,9 @@ impl Screen for BrowserScreen {
         frame.render_widget(current_dir, cons[0]);
 
         let list_parts = Layout::horizontal([
-            Constraint::Fill(2),
-            Constraint::Length(15),
+            Constraint::Fill(3),
             Constraint::Fill(1),
+            Constraint::Fill(2),
         ])
         .split(cons[1]);
 
@@ -67,8 +66,8 @@ impl Screen for BrowserScreen {
                 .iter()
                 .map(|entry| Span::raw(entry.to_string()))
                 .collect::<List>()
-                .highlight_style(Modifier::BOLD)
-                .highlight_symbol("> ")
+                .highlight_style(HIGHLIGHT_STYLE)
+                .highlight_symbol(HIGHLIGHT_SYMBOL)
         } else {
             List::new(["This directory is empty"])
         }
@@ -80,9 +79,9 @@ impl Screen for BrowserScreen {
         let type_list = &self
             .entries
             .iter()
-            .map(|entry| Line::raw(entry.file_type().to_string()))
+            .map(|entry| Line::raw(entry.file_type().to_string()).alignment(Alignment::Right))
             .collect::<List>()
-            .highlight_style(Modifier::BOLD)
+            .highlight_style(HIGHLIGHT_STYLE)
             .block(Block::default().borders(Borders::RIGHT | Borders::TOP | Borders::BOTTOM));
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
@@ -101,7 +100,7 @@ impl Screen for BrowserScreen {
             }
         } else {
             match key.code {
-                KeyCode::Char('q') => result = ScreenReturn::Exit,
+                KeyCode::Char('q') | KeyCode::Esc => result = ScreenReturn::Exit,
                 KeyCode::Left => self.move_to_parent(),
                 KeyCode::Right => self.move_to_child(),
                 KeyCode::Up => self.select_previous(),
