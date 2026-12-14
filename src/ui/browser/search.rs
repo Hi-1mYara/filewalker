@@ -13,7 +13,7 @@ use crate::ui::{
     screen::SubScreen,
 };
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(crate) struct SearchScreen {
     target: String,
     location: String,
@@ -33,7 +33,13 @@ enum SelectedField {
     Depth,
 }
 
-impl SubScreen<Option<()>> for SearchScreen {
+pub(crate) enum SearchScreenReturn {
+    None,
+    Stop,
+    Path(PathBuf),
+}
+
+impl SubScreen<SearchScreenReturn> for SearchScreen {
     fn draw(&self, frame: &mut ratatui::prelude::Frame) {
         let cons = Layout::vertical([
             Constraint::Length(3),
@@ -89,23 +95,20 @@ impl SubScreen<Option<()>> for SearchScreen {
         frame.render_widget(show_hidden, minor_blocks[0]);
         frame.render_widget(depth, minor_blocks[1]);
 
-        let searched_list: List = if self.list.is_empty() {
-            List::new([Line::raw("No results!")])
-        } else {
-            self.list
-                .iter()
-                .map(Line::raw)
-                .collect::<List>()
-                .highlight_style(HIGHLIGHT_STYLE)
-                .highlight_symbol(HIGHLIGHT_SYMBOL)
-        }
-        .block(Block::bordered());
+        let searched_list: List = self
+            .list
+            .iter()
+            .map(Line::raw)
+            .collect::<List>()
+            .highlight_style(HIGHLIGHT_STYLE)
+            .highlight_symbol(HIGHLIGHT_SYMBOL)
+            .block(Block::bordered());
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(searched_list, middle_block[1], &mut state);
     }
 
-    fn handle_input(&mut self, key: ratatui::crossterm::event::KeyEvent) -> Option<()> {
+    fn handle_input(&mut self, key: ratatui::crossterm::event::KeyEvent) -> SearchScreenReturn {
         match key.code {
             KeyCode::Char(' ') => {
                 if let SelectedField::Hidden = self.selected_field {
@@ -113,12 +116,21 @@ impl SubScreen<Option<()>> for SearchScreen {
                 }
             }
             KeyCode::Char(c) => {
-                if c != ' ' {
-                    match self.selected_field {
-                        SelectedField::Path => self.target.push(c),
-                        SelectedField::Location => self.location.push(c),
-                        _ => {}
+                if self.list.is_empty() {
+                    if c != ' ' {
+                        match self.selected_field {
+                            SelectedField::Path => self.target.push(c),
+                            SelectedField::Location => self.location.push(c),
+                            _ => {}
+                        }
                     }
+                } else if c == 'f' {
+                    return SearchScreenReturn::Path(
+                        self.list
+                            .get(self.selected)
+                            .expect("There should be a path here")
+                            .into(),
+                    );
                 }
             }
             KeyCode::Backspace => match self.selected_field {
@@ -132,7 +144,7 @@ impl SubScreen<Option<()>> for SearchScreen {
             },
 
             KeyCode::Enter => self.search(),
-            KeyCode::Esc => return Some(()),
+            KeyCode::Esc => return SearchScreenReturn::Stop,
             KeyCode::Tab => self.cycle_fields(),
 
             KeyCode::Up => self.select_previous(),
@@ -140,7 +152,7 @@ impl SubScreen<Option<()>> for SearchScreen {
 
             KeyCode::Left => {
                 if let SelectedField::Depth = self.selected_field
-                    && self.depth > 0
+                    && self.depth > 1
                 {
                     self.depth -= 1;
                 }
@@ -155,7 +167,21 @@ impl SubScreen<Option<()>> for SearchScreen {
             _ => {}
         }
 
-        None
+        SearchScreenReturn::None
+    }
+}
+
+impl Default for SearchScreen {
+    fn default() -> Self {
+        Self {
+            target: String::new(),
+            location: String::new(),
+            depth: 1,
+            list: vec![],
+            selected: 0,
+            selected_field: SelectedField::Path,
+            show_hidden: false,
+        }
     }
 }
 
@@ -163,10 +189,15 @@ impl SearchScreen {
     fn search(&mut self) {
         self.list = vec![];
 
-        let path = PathBuf::from(&self.location);
-        let extension = PathBuf::from(&self.target)
-            .extension()
-            .map(|x| x.display().to_string());
+        let path = PathBuf::from(
+            &self.location.replace(
+                '~',
+                &dirs::home_dir()
+                    .expect("You should have a home directory")
+                    .display()
+                    .to_string(),
+            ),
+        );
 
         let mut search = rust_search::SearchBuilder::default()
             .location(path)

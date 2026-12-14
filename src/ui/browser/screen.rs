@@ -15,7 +15,10 @@ use ratatui::{
 use crate::{
     filesystem::file::{Entry, TypeOption},
     ui::{
-        browser::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL, search::SearchScreen},
+        browser::{
+            HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
+            search::{SearchScreen, SearchScreenReturn},
+        },
         screen::{Screen, ScreenReturn, SubScreen},
     },
 };
@@ -26,7 +29,7 @@ pub(crate) struct BrowserScreen {
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
     pub(crate) forbidden_paths: Vec<PathBuf>,
-    pub(crate) submenu: Option<Box<dyn SubScreen<Option<()>>>>,
+    pub(crate) submenu: Option<Box<dyn SubScreen<SearchScreenReturn>>>,
 }
 
 impl Screen for BrowserScreen {
@@ -95,8 +98,15 @@ impl Screen for BrowserScreen {
         let mut result = ScreenReturn::None;
 
         if let Some(sub_screen) = &mut self.submenu {
-            if sub_screen.handle_input(key).is_some() {
-                self.submenu = None
+            match sub_screen.handle_input(key) {
+                SearchScreenReturn::Stop => self.submenu = None,
+                SearchScreenReturn::Path(p) => {
+                    self.dir = p;
+                    self.dir.pop();
+                    self.submenu = None;
+                    self.entries = Self::get_dirs(&self.dir, false)
+                }
+                SearchScreenReturn::None => {}
             }
         } else {
             match key.code {
