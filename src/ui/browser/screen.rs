@@ -232,7 +232,8 @@ impl BrowserScreen {
     /// home directory
     fn go_home(&mut self) {
         if let Some(home_dir) = dirs::home_dir() {
-            self.dir = home_dir
+            self.dir = home_dir;
+            self.entries = Self::get_dirs(&self.dir, self.hide_hidden)
         }
     }
 
