@@ -189,15 +189,19 @@ impl SearchScreen {
     fn search(&mut self) {
         self.list = vec![];
 
-        let path = PathBuf::from(
-            &self.location.replace(
-                '~',
-                &dirs::home_dir()
-                    .expect("You should have a home directory")
-                    .display()
-                    .to_string(),
-            ),
-        );
+        let path = if !self.location.is_empty() {
+            PathBuf::from(
+                &self.location.replace(
+                    '~',
+                    &dirs::home_dir()
+                        .expect("You should have a home directory")
+                        .display()
+                        .to_string(),
+                ),
+            )
+        } else {
+            PathBuf::from("/")
+        };
 
         let mut search = rust_search::SearchBuilder::default()
             .location(path)
