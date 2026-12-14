@@ -1,28 +1,27 @@
 use std::path::PathBuf;
 
-use ignore::WalkBuilder;
 use ratatui::{
     crossterm::event::KeyCode,
     layout::{Constraint, Layout},
+    style::Modifier,
     text::Line,
     widgets::{Block, Clear, List, ListState, Paragraph},
 };
 
-use crate::{
-    filesystem::file::Entry,
-    ui::{
-        browser::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL},
-        screen::SubScreen,
-    },
+use crate::ui::{
+    browser::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL},
+    screen::SubScreen,
 };
 
 #[derive(Debug, Default)]
 pub(crate) struct SearchScreen {
-    path: String,
-    list: Vec<Entry>,
+    target: String,
+    location: String,
+    depth: usize,
+    list: Vec<String>,
     selected: usize,
     selected_field: SelectedField,
-    hide_hidden: bool,
+    show_hidden: bool,
 }
 
 #[derive(Debug, Default)]
@@ -31,6 +30,7 @@ enum SelectedField {
     Path,
     Hidden,
     Location,
+    Depth,
 }
 
 impl SubScreen<Option<()>> for SearchScreen {
@@ -47,25 +47,59 @@ impl SubScreen<Option<()>> for SearchScreen {
 
         let block = Block::bordered().title("Search");
 
-        let input = Paragraph::new(format!("{}_", self.path))
-            .block(Block::bordered().title("Input the path here"));
+        let mut search_input = Paragraph::new(self.target.as_str())
+            .block(Block::bordered().title("File to search for"));
 
-        let search_block_divs = Layout::vertical([Constraint::Length(3), Constraint::Fill(1)])
-            .margin(1)
-            .split(middle_block[0]);
+        let mut location_input =
+            Paragraph::new(self.location.as_str()).block(Block::bordered().title("Location"));
+
+        let mut show_hidden = Paragraph::new(if self.show_hidden {
+            "  \u{25a0}"
+        } else {
+            "  \u{25a1}"
+        })
+        .block(Block::bordered().title("Show Hidden"));
+
+        let mut depth = Paragraph::new(format!("< {} >", self.depth))
+            .block(Block::bordered().title("Search depth"));
+
+        let search_block_divs = Layout::vertical([
+            Constraint::Length(3),
+            Constraint::Length(3),
+            Constraint::Length(3),
+            Constraint::Fill(1),
+        ])
+        .margin(1)
+        .split(middle_block[0]);
+
+        let minor_blocks = Layout::horizontal([Constraint::Fill(1), Constraint::Fill(1)])
+            .split(search_block_divs[2]);
+
+        match self.selected_field {
+            SelectedField::Path => search_input = search_input.style(Modifier::REVERSED),
+            SelectedField::Location => location_input = location_input.style(Modifier::REVERSED),
+            SelectedField::Hidden => show_hidden = show_hidden.style(Modifier::REVERSED),
+            SelectedField::Depth => depth = depth.style(Modifier::REVERSED),
+        }
 
         frame.render_widget(Clear, cons[1]);
         frame.render_widget(block, middle_block[0]);
-        frame.render_widget(input, search_block_divs[0]);
+        frame.render_widget(search_input, search_block_divs[0]);
+        frame.render_widget(location_input, search_block_divs[1]);
+        frame.render_widget(show_hidden, minor_blocks[0]);
+        frame.render_widget(depth, minor_blocks[1]);
 
-        let searched_list = self
-            .list
-            .iter()
-            .map(|x| Line::raw(x.to_string()))
-            .collect::<List>()
-            .highlight_style(HIGHLIGHT_STYLE)
-            .highlight_symbol(HIGHLIGHT_SYMBOL)
-            .block(Block::bordered());
+        let searched_list: List = if self.list.is_empty() {
+            List::new([Line::raw("No results!")])
+        } else {
+            self.list
+                .iter()
+                .map(Line::raw)
+                .collect::<List>()
+                .highlight_style(HIGHLIGHT_STYLE)
+                .highlight_symbol(HIGHLIGHT_SYMBOL)
+        }
+        .block(Block::bordered());
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(searched_list, middle_block[1], &mut state);
@@ -73,15 +107,51 @@ impl SubScreen<Option<()>> for SearchScreen {
 
     fn handle_input(&mut self, key: ratatui::crossterm::event::KeyEvent) -> Option<()> {
         match key.code {
-            KeyCode::Char(c) => self.path.push(c),
-            KeyCode::Backspace => {
-                self.path.pop();
+            KeyCode::Char(' ') => {
+                if let SelectedField::Hidden = self.selected_field {
+                    self.show_hidden = !self.show_hidden
+                }
             }
+            KeyCode::Char(c) => {
+                if c != ' ' {
+                    match self.selected_field {
+                        SelectedField::Path => self.target.push(c),
+                        SelectedField::Location => self.location.push(c),
+                        _ => {}
+                    }
+                }
+            }
+            KeyCode::Backspace => match self.selected_field {
+                SelectedField::Path => {
+                    self.target.pop();
+                }
+                SelectedField::Location => {
+                    self.location.pop();
+                }
+                _ => {}
+            },
+
             KeyCode::Enter => self.search(),
             KeyCode::Esc => return Some(()),
+            KeyCode::Tab => self.cycle_fields(),
 
             KeyCode::Up => self.select_previous(),
             KeyCode::Down => self.select_next(),
+
+            KeyCode::Left => {
+                if let SelectedField::Depth = self.selected_field
+                    && self.depth > 0
+                {
+                    self.depth -= 1;
+                }
+            }
+            KeyCode::Right => {
+                if let SelectedField::Depth = self.selected_field
+                    && self.depth < 255
+                {
+                    self.depth += 1;
+                }
+            }
             _ => {}
         }
 
@@ -91,23 +161,26 @@ impl SubScreen<Option<()>> for SearchScreen {
 
 impl SearchScreen {
     fn search(&mut self) {
-        let path = PathBuf::from(self.path.clone());
+        self.list = vec![];
 
-        let walker = WalkBuilder::new(&path)
-            .hidden(false)
-            .max_depth(Some(1))
-            .build();
+        let path = PathBuf::from(&self.location);
+        let extension = PathBuf::from(&self.target)
+            .extension()
+            .map(|x| x.display().to_string());
 
-        self.list = walker
-            .flatten()
-            .map(|x| Entry::from(x.path()))
-            .collect::<Vec<Entry>>();
+        let mut search = rust_search::SearchBuilder::default()
+            .location(path)
+            .search_input(&self.target)
+            .depth(self.depth)
+            .limit(200)
+            .ignore_case();
 
-        self.list.sort_by_key(|x| (!x.is_dir(), x.dir.clone()));
-        // removes the current directory
-        if let Some(position) = self.list.iter().position(|x| x.dir() == &path) {
-            self.list.remove(position);
+        if self.show_hidden {
+            search = search.hidden();
         }
+
+        self.list = search.build().collect();
+        self.list.sort();
     }
 
     // Select the next entry, with loopback from the last entry
@@ -133,6 +206,15 @@ impl SearchScreen {
             self.selected = self.list.len() - 1;
         } else {
             self.selected -= 1;
+        }
+    }
+
+    fn cycle_fields(&mut self) {
+        self.selected_field = match self.selected_field {
+            SelectedField::Path => SelectedField::Location,
+            SelectedField::Location => SelectedField::Hidden,
+            SelectedField::Hidden => SelectedField::Depth,
+            SelectedField::Depth => SelectedField::Path,
         }
     }
 }
