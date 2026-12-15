@@ -1,11 +1,13 @@
-use std::io::Stdout;
+use std::{fs, io::Stdout, path::PathBuf};
 
 use anyhow::Result;
+use log::warn;
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
     crossterm::event::{self, Event, KeyEventKind},
 };
+use serde::{Deserialize, Serialize};
 
 use crate::ui::{
     browser::BrowserScreen,
@@ -14,12 +16,41 @@ use crate::ui::{
 
 pub struct App {
     pub(crate) screen: Vec<Box<dyn Screen>>,
+    pub(crate) settings: Settings
+}
+
+#[derive(Serialize, Deserialize, Debug, Default)]
+pub(crate) struct Settings {
+    pub(crate) forbidden_paths: Vec<PathBuf>
+}
+
+impl Settings {
+    fn new() -> Self {
+        let path = PathBuf::from("forbid_list.yml");
+
+        match fs::read_to_string(path) {
+            Ok(c) => match yaml_serde::from_str(&c) {
+                Ok(v) => v,
+                Err(err) => {
+                    warn!("Failed to load forbidden path list: {}", err);
+                    Self::default()
+                }
+            },
+            Err(err) => {
+                warn!("Failed to load forbidden path list: {}", err);
+                Self::default()
+            }
+        }
+    }
 }
 
 impl App {
     pub fn new() -> Self {
+        let settings = Settings::new();
+
         Self {
-            screen: vec![Box::new(BrowserScreen::new())],
+            screen: vec![Box::new(BrowserScreen::new(&settings))],
+            settings
         }
     }
 

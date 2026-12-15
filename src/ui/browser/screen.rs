@@ -1,10 +1,6 @@
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::path::PathBuf;
 
 use ignore::WalkBuilder;
-use log::warn;
 use ratatui::{
     crossterm::event::{self, KeyCode},
     layout::{Alignment, Constraint, Layout},
@@ -13,8 +9,7 @@ use ratatui::{
 };
 
 use crate::{
-    filesystem::file::{Entry, TypeOption},
-    ui::{
+    app::Settings, filesystem::file::{Entry, TypeOption}, ui::{
         browser::{
             HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
             search::{SearchScreen, SearchScreenReturn},
@@ -127,7 +122,7 @@ impl Screen for BrowserScreen {
 }
 
 impl BrowserScreen {
-    pub(crate) fn new() -> Self {
+    pub(crate) fn new(settings: &Settings) -> Self {
         let home_dir = if let Some(home_dir) = dirs::home_dir() {
             home_dir
         } else {
@@ -139,23 +134,7 @@ impl BrowserScreen {
             selected: 0,
             entries: Self::get_dirs(&home_dir, true),
             hide_hidden: true,
-            forbidden_paths: {
-                let path = Path::new("forbid_list");
-
-                match fs::read_to_string(path) {
-                    Ok(c) => match serde_json::from_str(&c) {
-                        Ok(v) => v,
-                        Err(err) => {
-                            warn!("Failed to load forbidden path list: {}", err);
-                            vec![PathBuf::new()]
-                        }
-                    },
-                    Err(err) => {
-                        warn!("Failed to load forbidden path list: {}", err);
-                        vec![PathBuf::new()]
-                    }
-                }
-            },
+            forbidden_paths: settings.forbidden_paths.clone(),
             submenu: None,
         }
     }
