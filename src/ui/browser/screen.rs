@@ -9,7 +9,9 @@ use ratatui::{
 };
 
 use crate::{
-    app::Settings, filesystem::file::{Entry, TypeOption}, ui::{
+    app::Settings,
+    filesystem::file::{Entry, TypeOption},
+    ui::{
         browser::{
             HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
             search::{SearchScreen, SearchScreenReturn},

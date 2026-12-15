@@ -16,12 +16,12 @@ use crate::ui::{
 
 pub struct App {
     pub(crate) screen: Vec<Box<dyn Screen>>,
-    pub(crate) settings: Settings
+    pub(crate) settings: Settings,
 }
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct Settings {
-    pub(crate) forbidden_paths: Vec<PathBuf>
+    pub(crate) forbidden_paths: Vec<PathBuf>,
 }
 
 impl Settings {
@@ -50,7 +50,7 @@ impl App {
 
         Self {
             screen: vec![Box::new(BrowserScreen::new(&settings))],
-            settings
+            settings,
         }
     }
 
