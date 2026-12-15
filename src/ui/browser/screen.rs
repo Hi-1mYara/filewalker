@@ -1,21 +1,23 @@
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::path::PathBuf;
 
 use ignore::WalkBuilder;
-use log::warn;
 use ratatui::{
     crossterm::event::{self, KeyCode},
-    layout::{Constraint, Layout},
-    style::Modifier,
+    layout::{Alignment, Constraint, Layout},
     text::{Line, Span},
-    widgets::{Block, List, ListState, Paragraph},
+    widgets::{Block, Borders, List, ListState, Paragraph},
 };
 
 use crate::{
+    app::Settings,
     filesystem::file::{Entry, TypeOption},
-    ui::screen::{Screen, ScreenReturn},
+    ui::{
+        browser::{
+            HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
+            search::{SearchScreen, SearchScreenReturn},
+        },
+        screen::{Screen, ScreenReturn, SubScreen},
+    },
 };
 
 pub(crate) struct BrowserScreen {
@@ -24,6 +26,7 @@ pub(crate) struct BrowserScreen {
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
     pub(crate) forbidden_paths: Vec<PathBuf>,
+    pub(crate) submenu: Option<Box<dyn SubScreen<SearchScreenReturn>>>,
 }
 
 impl Screen for BrowserScreen {
@@ -31,7 +34,7 @@ impl Screen for BrowserScreen {
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
-            Constraint::Length(3),
+            Constraint::Length(4),
         ])
         .split(frame.area());
 
@@ -52,9 +55,9 @@ impl Screen for BrowserScreen {
         frame.render_widget(current_dir, cons[0]);
 
         let list_parts = Layout::horizontal([
-            Constraint::Fill(2),
-            Constraint::Length(15),
+            Constraint::Fill(3),
             Constraint::Fill(1),
+            Constraint::Fill(2),
         ])
         .split(cons[1]);
 
@@ -63,12 +66,12 @@ impl Screen for BrowserScreen {
                 .iter()
                 .map(|entry| Span::raw(entry.to_string()))
                 .collect::<List>()
-                .highlight_style(Modifier::REVERSED)
-                .highlight_symbol("> ")
+                .highlight_style(HIGHLIGHT_STYLE)
+                .highlight_symbol(HIGHLIGHT_SYMBOL)
         } else {
             List::new(["This directory is empty"])
         }
-        .block(Block::bordered());
+        .block(Block::default().borders(Borders::LEFT | Borders::TOP | Borders::BOTTOM));
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(list, list_parts[0], &mut state);
@@ -76,25 +79,58 @@ impl Screen for BrowserScreen {
         let type_list = &self
             .entries
             .iter()
-            .map(|entry| Line::raw(entry.file_type().to_string()))
+            .map(|entry| Line::raw(entry.file_type().to_string()).alignment(Alignment::Right))
             .collect::<List>()
-            .block(Block::bordered());
+            .highlight_style(HIGHLIGHT_STYLE)
+            .block(Block::default().borders(Borders::RIGHT | Borders::TOP | Borders::BOTTOM));
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
+
+        let instructions = Paragraph::new(vec![
+            Line::from(vec![
+                Span::raw("  [ Esc / q ] Quit   |   "),
+                Span::raw("[ \u{f0054} ] Move to selected   |   "),
+                Span::raw("[ \u{f004d} ] Move to parent   |   "),
+                Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
+                Span::raw("[ w ] Move to HOME   |   "),
+                Span::raw("[ s ] Search "),
+            ])
+        ])
+        .block(Block::bordered());
+
+        frame.render_widget(instructions, cons[2]);
+
+        if let Some(sub_screen) = &self.submenu {
+            sub_screen.draw(frame);
+        }
     }
 
     fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
         let mut result = ScreenReturn::None;
 
-        match key.code {
-            KeyCode::Char('q') => result = ScreenReturn::Exit,
-            KeyCode::Left => self.move_to_parent(),
-            KeyCode::Right => self.move_to_child(),
-            KeyCode::Up => self.select_previous(),
-            KeyCode::Down => self.select_next(),
-            KeyCode::Char('h') => self.toggle_hidden(),
-            KeyCode::Char('w') => self.go_home(),
-            _ => result = ScreenReturn::None,
+        if let Some(sub_screen) = &mut self.submenu {
+            match sub_screen.handle_input(key) {
+                SearchScreenReturn::Stop => self.submenu = None,
+                SearchScreenReturn::Path(p) => {
+                    self.dir = p;
+                    self.dir.pop();
+                    self.submenu = None;
+                    self.entries = Self::get_dirs(&self.dir, false)
+                }
+                SearchScreenReturn::None => {}
+            }
+        } else {
+            match key.code {
+                KeyCode::Char('q') | KeyCode::Esc => result = ScreenReturn::Exit,
+                KeyCode::Left => self.move_to_parent(),
+                KeyCode::Right => self.move_to_child(),
+                KeyCode::Up => self.select_previous(),
+                KeyCode::Down => self.select_next(),
+                KeyCode::Char('h') => self.toggle_hidden(),
+                KeyCode::Char('w') => self.go_home(),
+                KeyCode::Char('s') => self.search(),
+                _ => result = ScreenReturn::None,
+            }
         }
 
         result
@@ -102,7 +138,7 @@ impl Screen for BrowserScreen {
 }
 
 impl BrowserScreen {
-    pub(crate) fn new() -> Self {
+    pub(crate) fn new(settings: &Settings) -> Self {
         let home_dir = if let Some(home_dir) = dirs::home_dir() {
             home_dir
         } else {
@@ -114,23 +150,8 @@ impl BrowserScreen {
             selected: 0,
             entries: Self::get_dirs(&home_dir, true),
             hide_hidden: true,
-            forbidden_paths: {
-                let path = Path::new("forbid_list");
-
-                match fs::read_to_string(path) {
-                    Ok(c) => match serde_json::from_str(&c) {
-                        Ok(v) => v,
-                        Err(err) => {
-                            warn!("Failed to load forbidden path list: {}", err);
-                            vec![PathBuf::new()]
-                        }
-                    },
-                    Err(err) => {
-                        warn!("Failed to load forbidden path list: {}", err);
-                        vec![PathBuf::new()]
-                    }
-                }
-            },
+            forbidden_paths: settings.forbidden_paths.clone(),
+            submenu: None,
         }
     }
 
@@ -197,7 +218,7 @@ impl BrowserScreen {
 
     // Checks if the selected entry can be moved to, including the
     fn can_move(&self, dir: &Entry) -> bool {
-        self.dir().is_dir() &&
+        dir.is_dir() &&
             // no clue how this one works but it does
             !self.forbidden_paths.contains(dir.dir())
     }
@@ -206,7 +227,8 @@ impl BrowserScreen {
     /// home directory
     fn go_home(&mut self) {
         if let Some(home_dir) = dirs::home_dir() {
-            self.dir = home_dir
+            self.dir = home_dir;
+            self.entries = Self::get_dirs(&self.dir, self.hide_hidden)
         }
     }
 
@@ -234,5 +256,9 @@ impl BrowserScreen {
         } else {
             self.selected -= 1;
         }
+    }
+
+    fn search(&mut self) {
+        self.submenu = Some(Box::new(SearchScreen::default()))
     }
 }
