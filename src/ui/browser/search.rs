@@ -4,7 +4,7 @@ use ratatui::{
     crossterm::event::KeyCode,
     layout::{Constraint, Layout},
     style::Modifier,
-    text::Line,
+    text::{Line, Span},
     widgets::{Block, Clear, List, ListState, Paragraph},
 };
 
@@ -106,6 +106,19 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(searched_list, middle_block[1], &mut state);
+
+        let instructions = Paragraph::new(vec![Line::from(vec![
+            Span::raw("  [ Tab ] Cycle search fields   |   "),
+            Span::raw("[ Enter ] Search   |   "),
+            Span::raw("[ Space ] Toggle boxes   |   "),
+            Span::raw("[ r ] Reset | "),
+            Span::raw("[ \u{f004d} \u{f0054} ] Increase/Decrease   |   "),
+            Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
+            Span::raw("[ Esc ] Back to browser"),
+        ])])
+        .block(Block::bordered());
+
+        frame.render_widget(instructions, cons[2]);
     }
 
     fn handle_input(&mut self, key: ratatui::crossterm::event::KeyEvent) -> SearchScreenReturn {

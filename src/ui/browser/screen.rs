@@ -86,6 +86,20 @@ impl Screen for BrowserScreen {
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
 
+        let instructions = Paragraph::new(vec![
+            Line::from(vec![
+                Span::raw("  [ Esc / q ] Quit   |   "),
+                Span::raw("[ \u{f0054} ] Move to selected   |   "),
+                Span::raw("[ \u{f004d} ] Move to parent   |   "),
+                Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
+                Span::raw("[ w ] Move to HOME   |   "),
+                Span::raw("[ s ] Search "),
+            ])
+        ])
+        .block(Block::bordered());
+
+        frame.render_widget(instructions, cons[2]);
+
         if let Some(sub_screen) = &self.submenu {
             sub_screen.draw(frame);
         }
