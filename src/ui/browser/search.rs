@@ -27,7 +27,7 @@ pub(crate) struct SearchScreen {
 #[derive(Debug, Default)]
 enum SelectedField {
     #[default]
-    Path,
+    Target,
     Hidden,
     Location,
     Depth,
@@ -82,7 +82,7 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
             .split(search_block_divs[2]);
 
         match self.selected_field {
-            SelectedField::Path => search_input = search_input.style(Modifier::REVERSED),
+            SelectedField::Target => search_input = search_input.style(Modifier::REVERSED),
             SelectedField::Location => location_input = location_input.style(Modifier::REVERSED),
             SelectedField::Hidden => show_hidden = show_hidden.style(Modifier::REVERSED),
             SelectedField::Depth => depth = depth.style(Modifier::REVERSED),
@@ -119,7 +119,7 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
                 if self.list.is_empty() {
                     if c != ' ' {
                         match self.selected_field {
-                            SelectedField::Path => self.target.push(c),
+                            SelectedField::Target => self.target.push(c),
                             SelectedField::Location => self.location.push(c),
                             _ => {}
                         }
@@ -131,17 +131,25 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
                             .expect("There should be a path here")
                             .into(),
                     );
+                } else if c == 'r' {
+                    self.reset_search();
+                } else if c == 'q' {
+                    return SearchScreenReturn::Stop;
                 }
             }
-            KeyCode::Backspace => match self.selected_field {
-                SelectedField::Path => {
-                    self.target.pop();
+            KeyCode::Backspace => {
+                if self.list.is_empty() {
+                    match self.selected_field {
+                        SelectedField::Target => {
+                            self.target.pop();
+                        }
+                        SelectedField::Location => {
+                            self.location.pop();
+                        }
+                        _ => {}
+                    }
                 }
-                SelectedField::Location => {
-                    self.location.pop();
-                }
-                _ => {}
-            },
+            }
 
             KeyCode::Enter => self.search(),
             KeyCode::Esc => return SearchScreenReturn::Stop,
@@ -179,7 +187,7 @@ impl Default for SearchScreen {
             depth: 1,
             list: vec![],
             selected: 0,
-            selected_field: SelectedField::Path,
+            selected_field: SelectedField::Target,
             show_hidden: false,
         }
     }
@@ -218,6 +226,14 @@ impl SearchScreen {
         self.list.sort();
     }
 
+    fn reset_search(&mut self) {
+        self.depth = 1;
+        self.location = String::new();
+        self.show_hidden = false;
+        self.selected_field = SelectedField::Target;
+        self.list = vec![]
+    }
+
     // Select the next entry, with loopback from the last entry
     fn select_next(&mut self) {
         if self.list.len() <= 1 {
@@ -246,10 +262,10 @@ impl SearchScreen {
 
     fn cycle_fields(&mut self) {
         self.selected_field = match self.selected_field {
-            SelectedField::Path => SelectedField::Location,
+            SelectedField::Target => SelectedField::Location,
             SelectedField::Location => SelectedField::Hidden,
             SelectedField::Hidden => SelectedField::Depth,
-            SelectedField::Depth => SelectedField::Path,
+            SelectedField::Depth => SelectedField::Target,
         }
     }
 }
