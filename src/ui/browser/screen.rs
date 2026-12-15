@@ -25,7 +25,6 @@ pub(crate) struct BrowserScreen {
     pub(crate) hide_hidden: bool,
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
-    pub(crate) forbidden_paths: Vec<PathBuf>,
     pub(crate) submenu: Option<Box<dyn SubScreen<SearchScreenReturn>>>,
 }
 
@@ -86,16 +85,14 @@ impl Screen for BrowserScreen {
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
 
-        let instructions = Paragraph::new(vec![
-            Line::from(vec![
-                Span::raw("  [ Esc / q ] Quit   |   "),
-                Span::raw("[ \u{f0054} ] Move to selected   |   "),
-                Span::raw("[ \u{f004d} ] Move to parent   |   "),
-                Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
-                Span::raw("[ w ] Move to HOME   |   "),
-                Span::raw("[ s ] Search "),
-            ])
-        ])
+        let instructions = Paragraph::new(vec![Line::from(vec![
+            Span::raw("  [ Esc / q ] Quit   |   "),
+            Span::raw("[ \u{f0054} ] Move to selected   |   "),
+            Span::raw("[ \u{f004d} ] Move to parent   |   "),
+            Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
+            Span::raw("[ w ] Move to HOME   |   "),
+            Span::raw("[ s ] Search "),
+        ])])
         .block(Block::bordered());
 
         frame.render_widget(instructions, cons[2]);
@@ -105,7 +102,7 @@ impl Screen for BrowserScreen {
         }
     }
 
-    fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
+    fn handle_input(&mut self, key: event::KeyEvent, settings: &mut Settings) -> ScreenReturn {
         let mut result = ScreenReturn::None;
 
         if let Some(sub_screen) = &mut self.submenu {
@@ -123,7 +120,7 @@ impl Screen for BrowserScreen {
             match key.code {
                 KeyCode::Char('q') | KeyCode::Esc => result = ScreenReturn::Exit,
                 KeyCode::Left => self.move_to_parent(),
-                KeyCode::Right => self.move_to_child(),
+                KeyCode::Right => self.move_to_child(settings),
                 KeyCode::Up => self.select_previous(),
                 KeyCode::Down => self.select_next(),
                 KeyCode::Char('h') => self.toggle_hidden(),
@@ -138,7 +135,7 @@ impl Screen for BrowserScreen {
 }
 
 impl BrowserScreen {
-    pub(crate) fn new(settings: &Settings) -> Self {
+    pub(crate) fn new() -> Self {
         let home_dir = if let Some(home_dir) = dirs::home_dir() {
             home_dir
         } else {
@@ -150,7 +147,6 @@ impl BrowserScreen {
             selected: 0,
             entries: Self::get_dirs(&home_dir, true),
             hide_hidden: true,
-            forbidden_paths: settings.forbidden_paths.clone(),
             submenu: None,
         }
     }
@@ -162,7 +158,7 @@ impl BrowserScreen {
         self.selected = 0;
     }
 
-    fn move_to_child(&mut self) {
+    fn move_to_child(&mut self, settings: &Settings) {
         let selected = match self.entries.get(self.selected) {
             Some(e) => e,
             None => return,
@@ -172,7 +168,7 @@ impl BrowserScreen {
             return;
         }
 
-        if self.can_move(selected) {
+        if self.can_move(selected, settings) {
             self.dir = selected.dir().to_owned();
             self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
             self.selected = 0;
@@ -217,10 +213,10 @@ impl BrowserScreen {
     }
 
     // Checks if the selected entry can be moved to, including the
-    fn can_move(&self, dir: &Entry) -> bool {
+    fn can_move(&self, dir: &Entry, settings: &Settings) -> bool {
         dir.is_dir() &&
             // no clue how this one works but it does
-            !self.forbidden_paths.contains(dir.dir())
+            settings.forbidden_paths.contains(dir.dir())
     }
 
     /// Attemps to set the current directory to the user's

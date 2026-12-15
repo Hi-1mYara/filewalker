@@ -112,14 +112,14 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
                 Span::raw("  [ Tab ] Cycle search fields   |   "),
                 Span::raw("[ Enter ] Search       |   "),
                 Span::raw("[ Space ] Toggle boxes    |   "),
-                Span::raw("[ r ] Reset")
-                ]),
-                Line::from(vec![
-                    Span::raw("  [ \u{f004d} \u{f0054} ] Increase/Decrease     |   "),
-                    Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
-                    Span::raw("[ Esc ] Back to browser   |   "),
-                    Span::raw("[ f ] Move to selected")
-            ])
+                Span::raw("[ r ] Reset"),
+            ]),
+            Line::from(vec![
+                Span::raw("  [ \u{f004d} \u{f0054} ] Increase/Decrease     |   "),
+                Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
+                Span::raw("[ Esc ] Back to browser   |   "),
+                Span::raw("[ f ] Move to selected"),
+            ]),
         ])
         .block(Block::bordered());
 

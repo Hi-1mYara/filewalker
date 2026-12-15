@@ -1,5 +1,7 @@
 use ratatui::{Frame, crossterm::event::KeyEvent};
 
+use crate::app::{App, Settings};
+
 // This code was made by PlatonNovikov for his project `wastelander` (GNU GPL v3 License),
 // (slightly modified  code)
 // ====+#+====
@@ -13,7 +15,7 @@ pub enum ScreenReturn {
 
 pub(crate) trait Screen {
     fn draw(&self, frame: &mut Frame);
-    fn handle_input(&mut self, key: KeyEvent) -> ScreenReturn;
+    fn handle_input(&mut self, key: KeyEvent, settings: &mut Settings) -> ScreenReturn;
 }
 
 pub trait SubScreen<T> {
