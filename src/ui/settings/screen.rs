@@ -1,14 +1,16 @@
+use ratatui::widgets::List;
+
 use crate::{
-    app::{App, Settings},
-    ui::{
-        browser::BrowserScreen,
-        screen::{Screen, ScreenReturn},
-    },
+    app::Settings,
+    ui::screen::{Screen, ScreenReturn},
 };
 
-pub(crate) struct SettingsScreen;
+pub(crate) struct SettingsScreen<'a> {
+    setting_list: List<'a>,
+    selected: u16,
+}
 
-impl Screen for SettingsScreen {
+impl Screen for SettingsScreen<'_> {
     fn draw(&self, frame: &mut ratatui::prelude::Frame) {}
 
     fn handle_input(
@@ -16,6 +18,11 @@ impl Screen for SettingsScreen {
         key: ratatui::crossterm::event::KeyEvent,
         settings: &mut Settings,
     ) -> crate::ui::screen::ScreenReturn {
-        ScreenReturn::ReplaceScreen(Box::new(BrowserScreen::new()))
+        match key.code {
+
+            _ => {}
+        }
+
+        ScreenReturn::None
     }
 }
