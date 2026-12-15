@@ -34,7 +34,7 @@ impl Screen for BrowserScreen {
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
-            Constraint::Length(3),
+            Constraint::Length(4),
         ])
         .split(frame.area());
 

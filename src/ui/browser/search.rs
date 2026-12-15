@@ -44,7 +44,7 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
-            Constraint::Length(3),
+            Constraint::Length(4),
         ])
         .split(frame.area());
 
@@ -107,17 +107,23 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(searched_list, middle_block[1], &mut state);
 
-        let instructions = Paragraph::new(vec![Line::from(vec![
-            Span::raw("  [ Tab ] Cycle search fields   |   "),
-            Span::raw("[ Enter ] Search   |   "),
-            Span::raw("[ Space ] Toggle boxes   |   "),
-            Span::raw("[ r ] Reset | "),
-            Span::raw("[ \u{f004d} \u{f0054} ] Increase/Decrease   |   "),
-            Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
-            Span::raw("[ Esc ] Back to browser"),
-        ])])
+        let instructions = Paragraph::new(vec![
+            Line::from(vec![
+                Span::raw("  [ Tab ] Cycle search fields   |   "),
+                Span::raw("[ Enter ] Search       |   "),
+                Span::raw("[ Space ] Toggle boxes    |   "),
+                Span::raw("[ r ] Reset")
+                ]),
+                Line::from(vec![
+                    Span::raw("  [ \u{f004d} \u{f0054} ] Increase/Decrease     |   "),
+                    Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
+                    Span::raw("[ Esc ] Back to browser   |   "),
+                    Span::raw("[ f ] Move to selected")
+            ])
+        ])
         .block(Block::bordered());
 
+        frame.render_widget(Clear, cons[2]);
         frame.render_widget(instructions, cons[2]);
     }
 
