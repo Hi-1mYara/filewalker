@@ -26,7 +26,7 @@ pub(crate) struct Settings {
 
 impl Settings {
     fn new() -> Self {
-        let path = PathBuf::from("forbid_list.yml");
+        let path = PathBuf::from("settings.yml");
 
         match fs::read_to_string(path) {
             Ok(c) => match yaml_serde::from_str(&c) {
@@ -49,7 +49,7 @@ impl App {
         let settings = Settings::new();
 
         Self {
-            screen: vec![Box::new(BrowserScreen::new(&settings))],
+            screen: vec![Box::new(BrowserScreen::new())],
             settings,
         }
     }
@@ -79,7 +79,7 @@ impl App {
                     .screen
                     .last_mut()
                     .expect("there should be a screen to draw")
-                    .handle_input(key_event)
+                    .handle_input(key_event, &mut self.settings)
                 {
                     ScreenReturn::PushScreen(screen) => self.screen.push(screen),
                     ScreenReturn::ReplaceScreen(screen) => {
