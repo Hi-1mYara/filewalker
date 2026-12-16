@@ -51,20 +51,20 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
         let middle_block =
             Layout::horizontal([Constraint::Fill(2), Constraint::Fill(4)]).split(cons[1]);
 
-        let block = Block::bordered().title("Search");
+        let block = Block::bordered().title(" Search ");
 
         let mut search_input = Paragraph::new(self.target.as_str())
-            .block(Block::bordered().title("File to search for"));
+            .block(Block::bordered().title(" File to search for "));
 
         let mut location_input =
-            Paragraph::new(self.location.as_str()).block(Block::bordered().title("Location"));
+            Paragraph::new(self.location.as_str()).block(Block::bordered().title(" Location "));
 
         let mut show_hidden = Paragraph::new(if self.show_hidden {
             "  \u{25a0}"
         } else {
             "  \u{25a1}"
         })
-        .block(Block::bordered().title("Show Hidden"));
+        .block(Block::bordered().title(" Show Hidden "));
 
         let mut depth = Paragraph::new(format!("< {} >", self.depth))
             .block(Block::bordered().title("Search depth"));
@@ -102,7 +102,7 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
             .collect::<List>()
             .highlight_style(HIGHLIGHT_STYLE)
             .highlight_symbol(HIGHLIGHT_SYMBOL)
-            .block(Block::bordered());
+            .block(Block::bordered().title(" Results "));
 
         let mut state = ListState::default().with_selected(Some(self.selected));
         frame.render_stateful_widget(searched_list, middle_block[1], &mut state);
@@ -121,7 +121,7 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
                 Span::raw("[ f ] Move to selected"),
             ]),
         ])
-        .block(Block::bordered());
+        .block(Block::bordered().title(" Keybinds "));
 
         frame.render_widget(Clear, cons[2]);
         frame.render_widget(instructions, cons[2]);

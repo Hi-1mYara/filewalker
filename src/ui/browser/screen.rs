@@ -17,6 +17,7 @@ use crate::{
             search::{SearchScreen, SearchScreenReturn},
         },
         screen::{Screen, ScreenReturn, SubScreen},
+        settings::screen::SettingsScreen,
     },
 };
 
@@ -50,7 +51,8 @@ impl Screen for BrowserScreen {
             })
             .collect::<String>();
 
-        let current_dir = Paragraph::new(Line::from(dir_string)).block(Block::bordered());
+        let current_dir = Paragraph::new(Line::from(dir_string))
+            .block(Block::bordered().title(" Current directory "));
         frame.render_widget(current_dir, cons[0]);
 
         let list_parts = Layout::horizontal([
@@ -93,7 +95,7 @@ impl Screen for BrowserScreen {
             Span::raw("[ w ] Move to HOME   |   "),
             Span::raw("[ s ] Search "),
         ])])
-        .block(Block::bordered());
+        .block(Block::bordered().title(" Keybinds "));
 
         frame.render_widget(instructions, cons[2]);
 
@@ -126,6 +128,9 @@ impl Screen for BrowserScreen {
                 KeyCode::Char('h') => self.toggle_hidden(),
                 KeyCode::Char('w') => self.go_home(),
                 KeyCode::Char('s') => self.search(),
+                KeyCode::Delete => {
+                    result = ScreenReturn::ReplaceScreen(Box::new(SettingsScreen::new()))
+                }
                 _ => result = ScreenReturn::None,
             }
         }
@@ -216,7 +221,7 @@ impl BrowserScreen {
     fn can_move(&self, dir: &Entry, settings: &Settings) -> bool {
         dir.is_dir() &&
             // no clue how this one works but it does
-            settings.forbidden_paths.contains(dir.dir())
+            !settings.forbidden_paths.contains(dir.dir())
     }
 
     /// Attemps to set the current directory to the user's
