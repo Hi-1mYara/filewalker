@@ -1,7 +1,6 @@
 use std::{fs, io::Stdout, path::PathBuf};
 
-use color_eyre::Result;
-use log::warn;
+use color_eyre::{Result, eyre::Context};
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
@@ -25,33 +24,25 @@ pub(crate) struct Settings {
 }
 
 impl Settings {
-    fn new() -> Self {
-        let path = PathBuf::from("settings.yml");
+    fn new() -> Result<Self> {
+        let path = PathBuf::from("/home/yara/Projects/rust/hobby/filewalker/settings.yml");
 
-        match fs::read_to_string(path) {
-            Ok(c) => match yaml_serde::from_str(&c) {
-                Ok(v) => v,
-                Err(err) => {
-                    warn!("Failed to load forbidden path list: {}", err);
-                    Self::default()
-                }
-            },
-            Err(err) => {
-                warn!("Failed to load forbidden path list: {}", err);
-                Self::default()
-            }
-        }
+        let str = fs::read_to_string(&path)
+            .wrap_err(format!("Could not read from {}", path.display()))?;
+
+        Ok(yaml_serde::from_str(&str)?)
     }
 }
 
 impl App {
-    pub fn new() -> Self {
-        let settings = Settings::new();
+    pub fn new() -> Result<Self> {
+        let settings = Settings::new()
+            .wrap_err("Failed to load settings")?;
 
-        Self {
+        Ok(Self {
             screen: vec![Box::new(BrowserScreen::new())],
             settings,
-        }
+        })
     }
 
     pub fn run(&mut self, mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<()> {

@@ -12,10 +12,12 @@ mod ui;
 
 fn main() -> Result<()> {
     let _ = env_logger::builder().build();
+    color_eyre::install()?;
 
+    let mut app = App::new()?;
     let terminal = ratatui::init();
 
-    let app = App::new().run(terminal);
+    let app = app.run(terminal);
 
     ratatui::restore();
 
