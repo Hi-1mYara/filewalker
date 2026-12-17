@@ -13,6 +13,8 @@ use crate::ui::{
     screen::{Screen, ScreenReturn},
 };
 
+pub const SETTINGS_FILE: &str = "/home/yara/Projects/rust/hobby/filewalker/settings.yml";
+
 pub struct App {
     pub(crate) screen: Vec<Box<dyn Screen>>,
     pub(crate) settings: Settings,
@@ -25,7 +27,7 @@ pub(crate) struct Settings {
 
 impl Settings {
     fn new() -> Result<Self> {
-        let path = PathBuf::from("/home/yara/Projects/rust/hobby/filewalker/settings.yml");
+        let path = PathBuf::from(SETTINGS_FILE);
 
         let str = fs::read_to_string(&path)
             .wrap_err(format!("Could not read from {}", path.display()))?;

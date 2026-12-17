@@ -1,3 +1,5 @@
+use std::{fs, path::PathBuf};
+
 use ratatui::{
     crossterm::event::KeyCode,
     layout::{Constraint, Layout},
@@ -5,8 +7,7 @@ use ratatui::{
 };
 
 use crate::{
-    app::Settings,
-    ui::screen::{Screen, ScreenReturn},
+    app::{SETTINGS_FILE, Settings}, ui::screen::{Screen, ScreenReturn},
 };
 
 #[derive(Debug)]
@@ -63,10 +64,13 @@ impl Screen for SettingsScreen {
     fn handle_input(
         &mut self,
         key: ratatui::crossterm::event::KeyEvent,
-        _settings: &mut Settings,
+        settings: &mut Settings,
     ) -> crate::ui::screen::ScreenReturn {
         match key.code {
             KeyCode::Esc => return ScreenReturn::PopScreen,
+
+            KeyCode::Char('s') => self.save(settings),
+            KeyCode::Char('r') => self.reload(settings),
 
             KeyCode::Down => self.select_next(),
             KeyCode::Up => self.select_previous(),
@@ -86,6 +90,27 @@ impl SettingsScreen {
                 "Other 1".to_string(),
                 "Other 2".to_string(),
             ],
+        }
+    }
+
+    fn save(&self, settings: &Settings) {
+        let settings_str = match yaml_serde::to_string(settings) {
+            Ok(str) => str,
+            Err(_) => return,
+        };
+
+        let _ = fs::write(SETTINGS_FILE, settings_str);
+    }
+
+    fn reload(&self, settings: &mut Settings) {
+        let read_str = match fs::read_to_string(SETTINGS_FILE) {
+            Ok(str) => str,
+            Err(_) => return,
+        };
+
+        *settings = match yaml_serde::from_str::<Settings>(&read_str) {
+            Ok(set) => set,
+            Err(_) => return,
         }
     }
 
