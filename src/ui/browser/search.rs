@@ -230,9 +230,8 @@ impl SearchScreen {
             PathBuf::from("/")
         };
 
-        let mut search = rust_search::SearchBuilder::default()
-            .location(path)
-            .search_input(&self.target)
+        let mut search = rust_search::Search::in_dir(path)
+            .name_contains(&self.target)
             .depth(self.depth)
             .limit(200)
             .ignore_case();

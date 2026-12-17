@@ -2,7 +2,7 @@
 #![warn(clippy::clone_on_copy)]
 #![allow(dead_code)]
 
-use anyhow::Result;
+use color_eyre::Result;
 
 use crate::app::App;
 

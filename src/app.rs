@@ -1,6 +1,6 @@
 use std::{fs, io::Stdout, path::PathBuf};
 
-use anyhow::Result;
+use color_eyre::Result;
 use log::warn;
 use ratatui::{
     Terminal,
