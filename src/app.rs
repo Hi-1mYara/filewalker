@@ -36,8 +36,7 @@ impl Settings {
 
 impl App {
     pub fn new() -> Result<Self> {
-        let settings = Settings::new()
-            .wrap_err("Failed to load settings")?;
+        let settings = Settings::new().wrap_err("Failed to load settings")?;
 
         Ok(Self {
             screen: vec![Box::new(BrowserScreen::new())],
