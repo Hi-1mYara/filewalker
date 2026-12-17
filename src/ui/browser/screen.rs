@@ -129,7 +129,7 @@ impl Screen for BrowserScreen {
                 KeyCode::Char('w') => self.go_home(),
                 KeyCode::Char('s') => self.search(),
                 KeyCode::Delete => {
-                    result = ScreenReturn::ReplaceScreen(Box::new(SettingsScreen::new()))
+                    result = ScreenReturn::PushScreen(Box::new(SettingsScreen::new()))
                 }
                 _ => result = ScreenReturn::None,
             }

@@ -38,7 +38,7 @@ impl Screen for SettingsScreen {
         settings: &mut Settings,
     ) -> crate::ui::screen::ScreenReturn {
         match key.code {
-            KeyCode::Esc => return ScreenReturn::Exit,
+            KeyCode::Esc => return ScreenReturn::PopScreen,
 
             KeyCode::Down => self.select_next(),
             KeyCode::Up => self.select_previous(),
