@@ -1,5 +1,6 @@
 use ratatui::{
     crossterm::event::KeyCode,
+    layout::{Constraint, Layout},
     widgets::{Block, Clear, List, ListItem},
 };
 
@@ -8,14 +9,20 @@ use crate::{
     ui::screen::{Screen, ScreenReturn},
 };
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(crate) struct SettingsScreen {
     selected: usize,
     list: Vec<String>,
 }
 
 impl Screen for SettingsScreen {
-    fn draw(&self, frame: &mut ratatui::prelude::Frame) {
+    fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {
+        let cons =
+            Layout::vertical([Constraint::Fill(1), Constraint::Length(4)]).split(frame.area());
+
+        let settings_split =
+            Layout::horizontal([Constraint::Fill(1), Constraint::Fill(2)]).split(cons[0]);
+
         let list = self
             .list
             .iter()
@@ -29,13 +36,34 @@ impl Screen for SettingsScreen {
             .block(Block::bordered().title(" Settings "));
 
         frame.render_widget(Clear, frame.area());
-        frame.render_widget(list, frame.area());
+        frame.render_widget(list, settings_split[0]);
+
+        let selected_setting = match self.selected {
+            0 => {
+                let mut first = vec![String::from(
+                    " A list of paths that filewalker is not allowed to access",
+                )];
+
+                let paths = settings
+                    .forbidden_paths
+                    .iter()
+                    .map(|val| format!(" - {}", val.display()))
+                    .collect::<Vec<String>>();
+
+                first.extend(paths);
+                first.iter().map(String::to_string).collect::<List>()
+            }
+            _ => List::default(),
+        }
+        .block(Block::bordered());
+
+        frame.render_widget(selected_setting, settings_split[1]);
     }
 
     fn handle_input(
         &mut self,
         key: ratatui::crossterm::event::KeyEvent,
-        settings: &mut Settings,
+        _settings: &mut Settings,
     ) -> crate::ui::screen::ScreenReturn {
         match key.code {
             KeyCode::Esc => return ScreenReturn::PopScreen,

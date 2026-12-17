@@ -60,7 +60,7 @@ impl App {
                 self.screen
                     .last()
                     .expect("there should be a screen to draw")
-                    .draw(frame)
+                    .draw(frame, &self.settings)
             })?;
             if self.handle_events()? {
                 break;

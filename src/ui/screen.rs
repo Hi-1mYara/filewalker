@@ -14,7 +14,7 @@ pub enum ScreenReturn {
 }
 
 pub(crate) trait Screen {
-    fn draw(&self, frame: &mut Frame);
+    fn draw(&self, frame: &mut Frame, settings: &Settings);
     fn handle_input(&mut self, key: KeyEvent, settings: &mut Settings) -> ScreenReturn;
 }
 

@@ -1,4 +1,5 @@
 #![warn(clippy::unwrap_used)]
+#![warn(clippy::clone_on_copy)]
 #![allow(dead_code)]
 
 use anyhow::Result;

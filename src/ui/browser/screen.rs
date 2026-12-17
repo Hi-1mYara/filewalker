@@ -30,7 +30,7 @@ pub(crate) struct BrowserScreen {
 }
 
 impl Screen for BrowserScreen {
-    fn draw(&self, frame: &mut ratatui::prelude::Frame) {
+    fn draw(&self, frame: &mut ratatui::prelude::Frame, _settings: &Settings) {
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
@@ -40,7 +40,6 @@ impl Screen for BrowserScreen {
 
         let dir_string = self
             .dir
-            .clone()
             .iter()
             .map(|x| {
                 if x == "/" {
@@ -148,9 +147,9 @@ impl BrowserScreen {
         };
 
         Self {
-            dir: home_dir.clone(),
             selected: 0,
             entries: Self::get_dirs(&home_dir, true),
+            dir: home_dir,
             hide_hidden: true,
             submenu: None,
         }
