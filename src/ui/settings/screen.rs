@@ -52,6 +52,7 @@ impl Screen for SettingsScreen {
                 )];
 
                 let paths = settings
+                    .filesystem
                     .forbidden_paths
                     .iter()
                     .map(|val| format!(" - {}", val.display()))
@@ -60,7 +61,7 @@ impl Screen for SettingsScreen {
                 first.extend(paths);
                 first.iter().map(String::to_string).collect::<List>()
             }
-            Setting::IsStupidSetting => List::new(vec![format!("{}", settings.is_stupid_setting)]),
+            Setting::IsStupidSetting => List::new(vec![format!("{}", settings.other.is_stupid_setting)]),
             _ => List::default(),
         }
         .block(Block::bordered());
@@ -81,7 +82,7 @@ impl Screen for SettingsScreen {
             match sub_screen.handle_input(key) {
                 EditorReturn::Exit => self.submenu = None,
                 EditorReturn::SaveAndExit(vec) => {
-                    settings.forbidden_paths = vec;
+                    settings.filesystem.forbidden_paths = vec;
                     self.submenu = None;
                 }
                 EditorReturn::None => {}
@@ -154,9 +155,9 @@ impl SettingsScreen {
 
     fn edit_setting(&mut self, settings: &mut Settings) {
         match self.selected_setting {
-            Setting::IsStupidSetting => settings.is_stupid_setting.toggle(),
+            Setting::IsStupidSetting => settings.other.is_stupid_setting.toggle(),
             Setting::ForbiddenPaths => {
-                self.submenu = Some(Box::new(ListEditor::new(&settings.forbidden_paths)))
+                self.submenu = Some(Box::new(ListEditor::new(&settings.filesystem.forbidden_paths)))
             }
             _ => {}
         }

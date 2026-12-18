@@ -8,7 +8,17 @@ pub const SETTINGS_FILE: &str = "/home/yara/Projects/rust/hobby/filewalker/setti
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct Settings {
+    pub(crate) filesystem: FileSystemSettings,
+    pub(crate) other: OtherSettings,
+}
+
+#[derive(Serialize, Deserialize, Debug, Default)]
+pub(crate) struct FileSystemSettings {
     pub(crate) forbidden_paths: Vec<PathBuf>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Default)]
+pub(crate) struct OtherSettings {
     pub(crate) is_stupid_setting: bool,
 }
 

@@ -1,2 +1,5 @@
+[filesystem]
 forbidden_paths = ["/dev"]
+
+[other]
 is_stupid_setting = true

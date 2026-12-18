@@ -220,7 +220,7 @@ impl BrowserScreen {
     fn can_move(&self, dir: &Entry, settings: &Settings) -> bool {
         dir.is_dir() &&
             // no clue how this one works but it does
-            !settings.forbidden_paths.contains(dir.dir())
+            !settings.filesystem.forbidden_paths.contains(dir.dir())
     }
 
     /// Attemps to set the current directory to the user's
