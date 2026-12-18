@@ -1,8 +1,7 @@
 use ratatui::widgets::List;
 
 use crate::{
-    app::Settings,
-    ui::screen::{Screen, ScreenReturn},
+    settings::Settings, ui::screen::{Screen, ScreenReturn},
 };
 
 pub(crate) struct SettingsScreen<'a> {
@@ -11,7 +10,7 @@ pub(crate) struct SettingsScreen<'a> {
 }
 
 impl Screen for SettingsScreen<'_> {
-    fn draw(&self, frame: &mut ratatui::prelude::Frame) {}
+    fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {}
 
     fn handle_input(
         &mut self,

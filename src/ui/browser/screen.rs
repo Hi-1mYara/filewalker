@@ -9,9 +9,7 @@ use ratatui::{
 };
 
 use crate::{
-    app::Settings,
-    filesystem::file::{Entry, TypeOption},
-    ui::{
+    filesystem::file::{Entry, TypeOption}, settings::Settings, ui::{
         browser::{
             HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
             search::{SearchScreen, SearchScreenReturn},
@@ -29,7 +27,7 @@ pub(crate) struct BrowserScreen {
 }
 
 impl Screen for BrowserScreen {
-    fn draw(&self, frame: &mut ratatui::prelude::Frame) {
+    fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
@@ -216,7 +214,7 @@ impl BrowserScreen {
     fn can_move(&self, dir: &Entry, settings: &Settings) -> bool {
         dir.is_dir() &&
             // no clue how this one works but it does
-            settings.forbidden_paths.contains(dir.dir())
+            settings.filesystem.forbidden_paths.contains(dir.dir())
     }
 
     /// Attemps to set the current directory to the user's
