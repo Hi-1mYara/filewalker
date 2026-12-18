@@ -1,4 +1,4 @@
-use std::{ops::Index, path::PathBuf};
+use std::path::PathBuf;
 
 use ratatui::{
     crossterm::event::KeyCode, layout::{Constraint, Layout}, widgets::{Block, Clear, List, ListState},

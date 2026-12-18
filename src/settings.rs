@@ -4,7 +4,7 @@ use color_eyre::eyre::{Context, Result};
 use serde::{Deserialize, Serialize};
 use strum::{Display, EnumIter, FromRepr};
 
-pub const SETTINGS_FILE: &str = "/home/yara/Projects/rust/hobby/filewalker/settings.yml";
+pub const SETTINGS_FILE: &str = "/home/yara/Projects/rust/hobby/filewalker/settings.toml";
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct Settings {
@@ -19,7 +19,7 @@ impl Settings {
         let str = fs::read_to_string(&path)
             .wrap_err(format!("Could not read from {}", path.display()))?;
 
-        Ok(yaml_serde::from_str(&str)?)
+        Ok(toml::from_str(&str)?)
     }
 }
 

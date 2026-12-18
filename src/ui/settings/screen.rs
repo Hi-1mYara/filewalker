@@ -116,7 +116,7 @@ impl SettingsScreen {
     }
 
     fn save(&self, settings: &Settings) {
-        let settings_str = match yaml_serde::to_string(settings) {
+        let settings_str = match toml::to_string(settings) {
             Ok(str) => str,
             Err(_) => return,
         };
