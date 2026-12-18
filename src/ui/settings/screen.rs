@@ -9,14 +9,17 @@ use strum::IntoEnumIterator;
 
 use crate::{
     settings::{SETTINGS_FILE, Setting, Settings},
-    ui::screen::{Screen, ScreenReturn},
+    ui::{
+        screen::{Screen, ScreenReturn, SubScreen},
+        settings::editor::{EditorReturn, ListEditor},
+    },
 };
 
-#[derive(Debug)]
 pub(crate) struct SettingsScreen {
     selected: usize,
     selected_setting: Setting,
     list: Vec<Setting>,
+    submenu: Option<Box<dyn SubScreen<EditorReturn>>>,
 }
 
 impl Screen for SettingsScreen {
@@ -57,16 +60,16 @@ impl Screen for SettingsScreen {
                 first.extend(paths);
                 first.iter().map(String::to_string).collect::<List>()
             }
-            Setting::IsStupidSetting => {
-                List::new(vec![
-                    format!("{}", settings.is_stupid_setting)
-                ])
-            }
+            Setting::IsStupidSetting => List::new(vec![format!("{}", settings.is_stupid_setting)]),
             _ => List::default(),
         }
         .block(Block::bordered());
 
         frame.render_widget(selected_setting, settings_split[1]);
+
+        if let Some(sub_screen) = &self.submenu {
+            sub_screen.draw(frame);
+        }
     }
 
     fn handle_input(
@@ -74,15 +77,28 @@ impl Screen for SettingsScreen {
         key: ratatui::crossterm::event::KeyEvent,
         settings: &mut Settings,
     ) -> crate::ui::screen::ScreenReturn {
-        match key.code {
-            KeyCode::Esc => return ScreenReturn::PopScreen,
+        if let Some(sub_screen) = &mut self.submenu {
+            match sub_screen.handle_input(key) {
+                EditorReturn::Exit => self.submenu = None,
+                EditorReturn::SaveAndExit(vec) => {
+                    settings.forbidden_paths = vec;
+                    self.submenu = None;
+                },
+                EditorReturn::None => {}
+            }
+        } else {
+            match key.code {
+                KeyCode::Esc => return ScreenReturn::PopScreen,
 
-            KeyCode::Char('s') => self.save(settings),
-            KeyCode::Char('r') => self.reload(settings),
+                KeyCode::Char('s') => self.save(settings),
+                KeyCode::Char('r') => self.reload(settings),
 
-            KeyCode::Down => self.select_next(),
-            KeyCode::Up => self.select_previous(),
-            _ => {}
+                KeyCode::Down => self.select_next(),
+                KeyCode::Up => self.select_previous(),
+
+                KeyCode::Right | KeyCode::Enter => self.edit_setting(settings),
+                _ => {}
+            }
         }
 
         ScreenReturn::None
@@ -95,6 +111,7 @@ impl SettingsScreen {
             selected: 0,
             list: Setting::iter().collect(),
             selected_setting: Setting::ForbiddenPaths,
+            submenu: None,
         }
     }
 
@@ -120,22 +137,27 @@ impl SettingsScreen {
     }
 
     fn select_next(&mut self) {
-        if self.list.len() - 1 > self.selected {
+        if self.list.len() - 1 > self.selected && !self.list.is_empty() {
             self.selected += 1;
-            self.selected_setting = Setting::from_repr(self.selected).unwrap()
+            self.selected_setting =
+                Setting::from_repr(self.selected).expect("There should be a setting here")
         }
     }
 
     fn select_previous(&mut self) {
-        if self.selected != 0 {
+        if self.selected != 0 && !self.list.is_empty() {
             self.selected -= 1;
-            self.selected_setting = Setting::from_repr(self.selected).unwrap()
+            self.selected_setting =
+                Setting::from_repr(self.selected).expect("There should be a setting here")
         }
     }
 
-    fn edit_setting(&self, settings: &mut Settings) {
+    fn edit_setting(&mut self, settings: &mut Settings) {
         match self.selected_setting {
             Setting::IsStupidSetting => settings.is_stupid_setting.toggle(),
+            Setting::ForbiddenPaths => {
+                self.submenu = Some(Box::new(ListEditor::new(&settings.forbidden_paths)))
+            }
             _ => {}
         }
     }
