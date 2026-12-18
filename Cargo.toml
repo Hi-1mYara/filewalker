@@ -16,4 +16,3 @@ rust_search = "2.2.1"
 serde = { version = "1.0.230", features = ["derive"] }
 strum = { version = "0.28.0", features = ["derive"] }
 toml = "1.2.3"
-yaml_serde = "0.10.7"

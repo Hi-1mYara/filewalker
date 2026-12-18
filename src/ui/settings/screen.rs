@@ -130,7 +130,7 @@ impl SettingsScreen {
             Err(_) => return,
         };
 
-        *settings = match yaml_serde::from_str::<Settings>(&read_str) {
+        *settings = match toml::from_str::<Settings>(&read_str) {
             Ok(set) => set,
             Err(_) => return,
         }
