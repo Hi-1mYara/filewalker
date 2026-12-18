@@ -1,19 +1,22 @@
-use std::{fs, path::PathBuf};
+use std::fs;
 
 use ratatui::{
     crossterm::event::KeyCode,
     layout::{Constraint, Layout},
     widgets::{Block, Clear, List, ListItem},
 };
+use strum::IntoEnumIterator;
 
 use crate::{
-    app::{SETTINGS_FILE, Settings}, ui::screen::{Screen, ScreenReturn},
+    settings::{SETTINGS_FILE, Setting, Settings},
+    ui::screen::{Screen, ScreenReturn},
 };
 
 #[derive(Debug)]
 pub(crate) struct SettingsScreen {
     selected: usize,
-    list: Vec<String>,
+    selected_setting: Setting,
+    list: Vec<Setting>,
 }
 
 impl Screen for SettingsScreen {
@@ -39,8 +42,8 @@ impl Screen for SettingsScreen {
         frame.render_widget(Clear, frame.area());
         frame.render_widget(list, settings_split[0]);
 
-        let selected_setting = match self.selected {
-            0 => {
+        let selected_setting = match self.selected_setting {
+            Setting::ForbiddenPaths => {
                 let mut first = vec![String::from(
                     " A list of paths that filewalker is not allowed to access",
                 )];
@@ -53,6 +56,11 @@ impl Screen for SettingsScreen {
 
                 first.extend(paths);
                 first.iter().map(String::to_string).collect::<List>()
+            }
+            Setting::IsStupidSetting => {
+                List::new(vec![
+                    format!("{}", settings.is_stupid_setting)
+                ])
             }
             _ => List::default(),
         }
@@ -85,11 +93,8 @@ impl SettingsScreen {
     pub fn new() -> Self {
         Self {
             selected: 0,
-            list: vec![
-                "Forbidden paths".to_string(),
-                "Other 1".to_string(),
-                "Other 2".to_string(),
-            ],
+            list: Setting::iter().collect(),
+            selected_setting: Setting::ForbiddenPaths,
         }
     }
 
@@ -117,12 +122,21 @@ impl SettingsScreen {
     fn select_next(&mut self) {
         if self.list.len() - 1 > self.selected {
             self.selected += 1;
+            self.selected_setting = Setting::from_repr(self.selected).unwrap()
         }
     }
 
     fn select_previous(&mut self) {
         if self.selected != 0 {
             self.selected -= 1;
+            self.selected_setting = Setting::from_repr(self.selected).unwrap()
+        }
+    }
+
+    fn edit_setting(&self, settings: &mut Settings) {
+        match self.selected_setting {
+            Setting::IsStupidSetting => settings.is_stupid_setting.toggle(),
+            _ => {}
         }
     }
 }

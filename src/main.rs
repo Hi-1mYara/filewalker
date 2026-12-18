@@ -8,6 +8,7 @@ use crate::app::App;
 
 mod app;
 mod filesystem;
+mod settings;
 mod ui;
 
 fn main() -> Result<()> {

@@ -9,8 +9,8 @@ use ratatui::{
 };
 
 use crate::{
-    app::Settings,
     filesystem::file::{Entry, TypeOption},
+    settings::Settings,
     ui::{
         browser::{
             HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,

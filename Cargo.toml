@@ -14,4 +14,5 @@ log = "0.4.35"
 ratatui = "0.30.2"
 rust_search = "2.2.1"
 serde = { version = "1.0.230", features = ["derive"] }
+strum = { version = "0.28.0", features = ["derive"] }
 yaml_serde = "0.10.7"

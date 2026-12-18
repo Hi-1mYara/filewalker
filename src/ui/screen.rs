@@ -1,6 +1,6 @@
 use ratatui::{Frame, crossterm::event::KeyEvent};
 
-use crate::app::Settings;
+use crate::settings::Settings;
 
 // This code was made by PlatonNovikov for his project `wastelander` (GNU GPL v3 License),
 // (slightly modified  code)

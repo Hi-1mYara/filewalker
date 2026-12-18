@@ -1,4 +1,4 @@
-use std::{fs, io::Stdout, path::PathBuf};
+use std::io::Stdout;
 
 use color_eyre::{Result, eyre::Context};
 use ratatui::{
@@ -6,34 +6,18 @@ use ratatui::{
     backend::CrosstermBackend,
     crossterm::event::{self, Event, KeyEventKind},
 };
-use serde::{Deserialize, Serialize};
 
-use crate::ui::{
-    browser::BrowserScreen,
-    screen::{Screen, ScreenReturn},
+use crate::{
+    settings::Settings,
+    ui::{
+        browser::BrowserScreen,
+        screen::{Screen, ScreenReturn},
+    },
 };
-
-pub const SETTINGS_FILE: &str = "/home/yara/Projects/rust/hobby/filewalker/settings.yml";
 
 pub struct App {
     pub(crate) screen: Vec<Box<dyn Screen>>,
     pub(crate) settings: Settings,
-}
-
-#[derive(Serialize, Deserialize, Debug, Default)]
-pub(crate) struct Settings {
-    pub(crate) forbidden_paths: Vec<PathBuf>,
-}
-
-impl Settings {
-    fn new() -> Result<Self> {
-        let path = PathBuf::from(SETTINGS_FILE);
-
-        let str = fs::read_to_string(&path)
-            .wrap_err(format!("Could not read from {}", path.display()))?;
-
-        Ok(yaml_serde::from_str(&str)?)
-    }
 }
 
 impl App {
