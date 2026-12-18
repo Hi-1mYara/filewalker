@@ -83,7 +83,7 @@ impl Screen for SettingsScreen {
                 EditorReturn::SaveAndExit(vec) => {
                     settings.forbidden_paths = vec;
                     self.submenu = None;
-                },
+                }
                 EditorReturn::None => {}
             }
         } else {

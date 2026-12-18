@@ -1,7 +1,9 @@
 use std::path::PathBuf;
 
 use ratatui::{
-    crossterm::event::KeyCode, layout::{Constraint, Layout}, widgets::{Block, Clear, List, ListState},
+    crossterm::event::KeyCode,
+    layout::{Constraint, Layout},
+    widgets::{Block, Clear, List, ListState},
 };
 
 use crate::ui::screen::SubScreen;
@@ -10,7 +12,7 @@ use crate::ui::screen::SubScreen;
 pub(crate) struct ListEditor {
     selected: usize,
     list: Vec<String>,
-    mode: EditorMode
+    mode: EditorMode,
 }
 
 #[derive(Debug, Default)]
@@ -59,11 +61,11 @@ impl SubScreen<EditorReturn> for ListEditor {
                         self.add_entry();
                     }
                     self.mode = EditorMode::Editing;
-                },
+                }
 
                 KeyCode::Delete => {
                     self.list.pop();
-                },
+                }
 
                 KeyCode::Esc => {
                     let list = self
@@ -78,7 +80,7 @@ impl SubScreen<EditorReturn> for ListEditor {
                     self.add_entry();
                     self.selected = self.list.len() - 1;
                     self.mode = EditorMode::Editing;
-                },
+                }
                 _ => {}
             },
             EditorMode::Editing => match key.code {
@@ -87,9 +89,8 @@ impl SubScreen<EditorReturn> for ListEditor {
 
                 KeyCode::Enter => self.mode = EditorMode::Browsing,
                 _ => {}
-            }
+            },
         }
-        
 
         EditorReturn::None
     }
