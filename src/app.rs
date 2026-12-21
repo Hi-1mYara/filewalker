@@ -7,10 +7,13 @@ use ratatui::{
     crossterm::event::{self, Event, KeyEventKind},
 };
 
-use crate::{settings::Settings, ui::{
-    browser::BrowserScreen,
-    screen::{Screen, ScreenReturn},
-}};
+use crate::{
+    settings::Settings,
+    ui::{
+        browser::BrowserScreen,
+        screen::{Screen, ScreenReturn},
+    },
+};
 
 pub struct App {
     pub(crate) screen: Vec<Box<dyn Screen>>,

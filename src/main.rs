@@ -7,8 +7,8 @@ use crate::app::App;
 
 mod app;
 mod filesystem;
-mod ui;
 mod settings;
+mod ui;
 
 fn main() -> Result<()> {
     let _ = env_logger::builder().build();

@@ -9,12 +9,15 @@ use ratatui::{
 };
 
 use crate::{
-    filesystem::file::{Entry, TypeOption}, settings::Settings, ui::{
+    filesystem::file::{Entry, TypeOption},
+    settings::Settings,
+    ui::{
         browser::{
             HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
             search::{SearchScreen, SearchScreenReturn},
         },
         screen::{Screen, ScreenReturn, SubScreen},
+        settings::screen::SettingsScreen,
     },
 };
 
@@ -124,6 +127,9 @@ impl Screen for BrowserScreen {
                 KeyCode::Char('h') => self.toggle_hidden(),
                 KeyCode::Char('w') => self.go_home(),
                 KeyCode::Char('s') => self.search(),
+                KeyCode::Delete => {
+                    return ScreenReturn::PushScreen(Box::new(SettingsScreen::default()));
+                }
                 _ => result = ScreenReturn::None,
             }
         }
