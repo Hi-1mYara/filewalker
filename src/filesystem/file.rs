@@ -9,6 +9,8 @@ use infer::Type;
 
 const NO_ICON: &str = " ";
 
+/// Collection of data for an entry in the filesystem,
+/// containing its path and file type
 #[derive(Debug)]
 pub(crate) struct Entry {
     pub(crate) dir: PathBuf,
@@ -131,17 +133,6 @@ fn get_file_type(path: &PathBuf) -> TypeOption {
         }
     }
 }
-
-// fn is_text_file(path: &PathBuf) -> bool {
-//     let mut buf: &[u8] = &[0, 32];
-
-//     let mut file = match File::open(path) {
-//         Ok(f) => f,
-//         Err(_) => return false,
-//     };
-
-//     read_to_string(buf).is_ok()
-// }
 
 /// Uses nerd_fonts: https://www.nerdfonts.com/cheat-sheet
 fn get_icon(ext: &str) -> &str {

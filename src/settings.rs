@@ -3,7 +3,7 @@ use std::{fs, path::PathBuf};
 use color_eyre::eyre::{Context, Result};
 use serde::{Deserialize, Serialize};
 
-pub const SETTINGS_FILE: &str = "/home/yara/Projects/rust/hobby/filewalker/settings.toml";
+pub const SETTINGS_FILE: &str = "data/settings.toml";
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct Settings {

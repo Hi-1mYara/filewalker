@@ -7,18 +7,25 @@ use ratatui::{
 };
 use strum::IntoEnumIterator;
 
+
 #[derive(strum::EnumIter, strum::Display)]
 enum CurrentCategory {
     Filesystem(CategoryState),
     Other(CategoryState),
 }
 
+/// Inner state of a settings category, which is the same for all
+/// categories, `list` is just a list of settings in that category.
+/// 
+/// I should probably assign an ID for each setting to make selecting easier.
 #[derive(Default)]
 struct CategoryState {
     list: Vec<String>,
     selected: usize,
 }
 
+// A screen for showing and editing the program's settings
+/// Inner state of the settings screen
 pub(crate) struct SettingsScreen {
     current_category: CurrentCategory,
 }
@@ -32,7 +39,7 @@ impl Screen for SettingsScreen {
             .highlight_style(Modifier::REVERSED)
             .select(self.get_selected_category());
 
-        let (list, selected): (Vec<String>, usize) = match &self.current_category {
+        let (list, selected): (Vec<_>, usize) = match &self.current_category {
             CurrentCategory::Filesystem(f) => (f.list.clone(), f.selected),
             CurrentCategory::Other(o) => (o.list.clone(), o.selected),
         };
