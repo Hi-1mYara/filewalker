@@ -31,4 +31,12 @@ impl Settings {
 
         Ok(toml::from_str(&str)?)
     }
+
+    pub fn save(&self) -> Result {
+        let settings_str = toml::to_string_pretty(self)?;
+
+        fs::write(SETTINGS_FILE, settings_str)?;
+
+        Ok(())
+    }
 }

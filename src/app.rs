@@ -39,6 +39,7 @@ impl App {
                     .draw(frame, &self.settings)
             })?;
             if self.handle_events()? {
+                self.settings.save()?;
                 break;
             };
         }
