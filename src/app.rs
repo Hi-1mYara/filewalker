@@ -25,7 +25,7 @@ impl App {
         let settings = Settings::new().wrap_err("Failed to load settings")?;
 
         Ok(Self {
-            screen: vec![Box::new(BrowserScreen::new())],
+            screen: vec![Box::new(BrowserScreen::new(&settings))],
             settings,
         })
     }

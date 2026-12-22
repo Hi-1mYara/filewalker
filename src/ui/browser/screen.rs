@@ -23,7 +23,6 @@ use crate::{
 
 pub(crate) struct BrowserScreen {
     pub(crate) dir: PathBuf,
-    pub(crate) hide_hidden: bool,
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
     pub(crate) submenu: Option<Box<dyn SubScreen<SearchScreenReturn>>>,
@@ -120,12 +119,12 @@ impl Screen for BrowserScreen {
         } else {
             match key.code {
                 KeyCode::Char('q') | KeyCode::Esc => result = ScreenReturn::Exit,
-                KeyCode::Left => self.move_to_parent(),
+                KeyCode::Left => self.move_to_parent(settings),
                 KeyCode::Right => self.move_to_child(settings),
                 KeyCode::Up => self.select_previous(),
                 KeyCode::Down => self.select_next(),
-                KeyCode::Char('h') => self.toggle_hidden(),
-                KeyCode::Char('w') => self.go_home(),
+                KeyCode::Char('h') => self.toggle_hidden(settings),
+                KeyCode::Char('w') => self.go_home(settings),
                 KeyCode::Char('s') => self.search(),
                 KeyCode::Delete => {
                     return ScreenReturn::PushScreen(Box::new(SettingsScreen::default()));
@@ -139,7 +138,7 @@ impl Screen for BrowserScreen {
 }
 
 impl BrowserScreen {
-    pub(crate) fn new() -> Self {
+    pub(crate) fn new(settings: &Settings) -> Self {
         let home_dir = if let Some(home_dir) = dirs::home_dir() {
             home_dir
         } else {
@@ -149,15 +148,14 @@ impl BrowserScreen {
         Self {
             dir: home_dir.clone(),
             selected: 0,
-            entries: Self::get_dirs(&home_dir, true),
-            hide_hidden: true,
+            entries: Self::get_dirs(&home_dir, !settings.filesystem.show_hidden_files),
             submenu: None,
         }
     }
 
-    fn move_to_parent(&mut self) {
+    fn move_to_parent(&mut self, settings: &Settings) {
         self.dir.pop();
-        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
+        self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files);
 
         self.selected = 0;
     }
@@ -174,25 +172,21 @@ impl BrowserScreen {
 
         if self.can_move(selected, settings) {
             self.dir = selected.dir().to_owned();
-            self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
+            self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files);
             self.selected = 0;
         }
     }
 
     /// toggles the showing of hidden files
-    fn toggle_hidden(&mut self) {
-        self.hide_hidden = !self.hide_hidden;
+    fn toggle_hidden(&mut self, settings: &mut Settings) {
+        settings.filesystem.show_hidden_files = !settings.filesystem.show_hidden_files;
 
         self.selected = 0;
-        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
+        self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files);
     }
 
     fn dir(&self) -> &PathBuf {
         &self.dir
-    }
-
-    fn is_showing_hidden(&self) -> bool {
-        self.hide_hidden
     }
 
     /// Gets a vector containing all the files and directories in
@@ -225,10 +219,10 @@ impl BrowserScreen {
 
     /// Attemps to set the current directory to the user's
     /// home directory
-    fn go_home(&mut self) {
+    fn go_home(&mut self, settings: &Settings) {
         if let Some(home_dir) = dirs::home_dir() {
             self.dir = home_dir;
-            self.entries = Self::get_dirs(&self.dir, self.hide_hidden)
+            self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files)
         }
     }
 

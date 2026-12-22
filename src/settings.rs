@@ -14,6 +14,7 @@ pub(crate) struct Settings {
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct FileSystemSettings {
     pub(crate) forbidden_paths: Vec<PathBuf>,
+    pub(crate) show_hidden_files: bool
 }
 
 #[derive(Serialize, Deserialize, Debug, Default)]
