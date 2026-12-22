@@ -112,7 +112,7 @@ impl Screen for BrowserScreen {
                     self.dir = p;
                     self.dir.pop();
                     self.submenu = None;
-                    self.entries = Self::get_dirs(&self.dir, false)
+                    self.entries = Self::get_dirs(&self.dir, settings)
                 }
                 SearchScreenReturn::None => {}
             }
@@ -148,14 +148,14 @@ impl BrowserScreen {
         Self {
             dir: home_dir.clone(),
             selected: 0,
-            entries: Self::get_dirs(&home_dir, !settings.filesystem.show_hidden_files),
+            entries: Self::get_dirs(&home_dir, settings),
             submenu: None,
         }
     }
 
     fn move_to_parent(&mut self, settings: &Settings) {
         self.dir.pop();
-        self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files);
+        self.entries = Self::get_dirs(&self.dir, settings);
 
         self.selected = 0;
     }
@@ -172,7 +172,7 @@ impl BrowserScreen {
 
         if self.can_move(selected, settings) {
             self.dir = selected.dir().to_owned();
-            self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files);
+            self.entries = Self::get_dirs(&self.dir, settings);
             self.selected = 0;
         }
     }
@@ -182,21 +182,27 @@ impl BrowserScreen {
         settings.filesystem.show_hidden_files = !settings.filesystem.show_hidden_files;
 
         self.selected = 0;
-        self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files);
+        self.entries = Self::get_dirs(&self.dir, settings);
     }
 
     /// Gets a vector containing all the files and directories in
     /// the current directory
-    fn get_dirs(dir: &PathBuf, hide: bool) -> Vec<Entry> {
+    fn get_dirs(dir: &PathBuf, settings: &Settings) -> Vec<Entry> {
         let mut w = WalkBuilder::new(dir)
             .max_depth(Some(1))
-            .hidden(hide)
-            .ignore(false)
+            // Have to invert here because `.hidden()`
+            // enables ignoring of hidden files, it does not enable
+            // the showing of hidden files. It's really
+            // counterintuitive man who tf wrote that
+            .hidden(!settings.filesystem.show_hidden_files)
+            .ignore(settings.filesystem.obey_ignore)
+            .git_ignore(settings.filesystem.obey_ignore)
             .build()
             .flatten()
             .map(|x| Entry::from(x.path()))
             .collect::<Vec<Entry>>();
 
+        // Sorting by directory, directory first, then files and such
         w.sort_by_key(|x| (!x.is_dir(), x.dir.clone()));
         // removes the current directory
         if let Some(position) = w.iter().position(|x| x.dir() == dir) {
@@ -218,7 +224,7 @@ impl BrowserScreen {
     fn go_home(&mut self, settings: &Settings) {
         if let Some(home_dir) = dirs::home_dir() {
             self.dir = home_dir;
-            self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files)
+            self.entries = Self::get_dirs(&self.dir, settings)
         }
     }
 
