@@ -185,10 +185,6 @@ impl BrowserScreen {
         self.entries = Self::get_dirs(&self.dir, !settings.filesystem.show_hidden_files);
     }
 
-    fn dir(&self) -> &PathBuf {
-        &self.dir
-    }
-
     /// Gets a vector containing all the files and directories in
     /// the current directory
     fn get_dirs(dir: &PathBuf, hide: bool) -> Vec<Entry> {

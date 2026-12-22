@@ -3,10 +3,11 @@ use crate::{
     ui::screen::{Screen, ScreenReturn},
 };
 use ratatui::{
-    crossterm::event::KeyCode, style::Modifier, widgets::{Block, Tabs},
+    crossterm::event::KeyCode,
+    style::Modifier,
+    widgets::{Block, Tabs},
 };
 use strum::IntoEnumIterator;
-
 
 #[derive(strum::EnumIter, strum::Display)]
 enum CurrentCategory {
@@ -16,7 +17,7 @@ enum CurrentCategory {
 
 /// Inner state of a settings category, which is the same for all
 /// categories, `list` is just a list of settings in that category.
-/// 
+///
 /// I should probably assign an ID for each setting to make selecting easier.
 #[derive(Default)]
 struct CategoryState {

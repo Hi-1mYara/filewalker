@@ -1,5 +1,5 @@
 #![warn(clippy::unwrap_used)]
-#![allow(dead_code)]
+#![allow(dead_code, unused_variables)]
 
 use color_eyre::Result;
 
