@@ -68,7 +68,7 @@ impl Screen for BrowserScreen {
                 .highlight_style(HIGHLIGHT_STYLE)
                 .highlight_symbol(HIGHLIGHT_SYMBOL)
         } else {
-            List::new(["This directory is empty"])
+            List::new([" This directory is empty"])
         }
         .block(Block::default().borders(Borders::LEFT | Borders::TOP | Borders::BOTTOM));
 
