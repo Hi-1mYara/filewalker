@@ -97,6 +97,8 @@ impl Screen for BrowserScreen {
 
         frame.render_widget(instructions, cons[2]);
 
+        // feels kinda meandering, but the following code is what I am doing
+
         let metadata = match self.entries.get(self.selected) {
             Some(entry) => match entry.dir.metadata() {
                 Ok(m) => m,
@@ -112,7 +114,11 @@ impl Screen for BrowserScreen {
             },
             None => "Unknown".to_string(),
         };
-        let file_type = metadata.file_type();
+
+        let file_type = match self.entries.get(self.selected) {
+            Some(entry) => entry.file_type().to_string(),
+            None => "Unknown".to_string(),
+        };
 
         let modified = match metadata.modified() {
             Ok(ok) => ok,
@@ -140,7 +146,9 @@ impl Screen for BrowserScreen {
             }
         };
 
-        {
+        // this took up most of my screen vertically, it sucked balls
+
+        { // Display of metadata
             let metadata_layout = Layout::vertical([
                 Constraint::Length(5),
                 Constraint::Length(3),
@@ -154,12 +162,16 @@ impl Screen for BrowserScreen {
                 .wrap(Wrap { trim: false });
             frame.render_widget(name_block, metadata_layout[0]);
 
+            let type_block = 
+                Paragraph::new(file_type).block(Block::bordered().title("Type"));
+            frame.render_widget(type_block, metadata_layout[1]);
+
             let modified_block =
                 Paragraph::new(modified).block(Block::bordered().title("Modified"));
-            frame.render_widget(modified_block, metadata_layout[1]);
+            frame.render_widget(modified_block, metadata_layout[2]);
 
             let created_block = Paragraph::new(created).block(Block::bordered().title("Created"));
-            frame.render_widget(created_block, metadata_layout[2]);
+            frame.render_widget(created_block, metadata_layout[3]);
         }
 
         if let Some(sub_screen) = &self.submenu {
