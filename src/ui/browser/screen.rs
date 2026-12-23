@@ -1,11 +1,12 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, time::SystemTime};
 
 use ignore::WalkBuilder;
+use jiff::Timestamp;
 use ratatui::{
     crossterm::event::{self, KeyCode},
     layout::{Alignment, Constraint, Layout},
     text::{Line, Span},
-    widgets::{Block, Borders, List, ListState, Paragraph},
+    widgets::{Block, Borders, List, ListState, Paragraph, Wrap},
 };
 
 use crate::{
@@ -98,14 +99,68 @@ impl Screen for BrowserScreen {
 
         let metadata = match self.entries.get(self.selected) {
             Some(entry) => match entry.dir.metadata() {
-                Ok(m) => Paragraph::new(format!("{:#?}", m)),
-                Err(err) => Paragraph::new(format!("{:?}", err.kind())),
+                Ok(m) => m,
+                Err(err) => return,
             },
             None => return,
-        }
-        .block(Block::bordered());
+        };
 
-        frame.render_widget(metadata, list_parts[2]);
+        let name = match self.entries.get(self.selected) {
+            Some(entry) => match entry.file_name() {
+                Some(n) => n.display().to_string(),
+                None => "Unknown".to_string(),
+            },
+            None => "Unknown".to_string(),
+        };
+        let file_type = metadata.file_type();
+
+        let modified = match metadata.modified() {
+            Ok(ok) => ok,
+            Err(_) => SystemTime::UNIX_EPOCH,
+        };
+        let modified = if modified == SystemTime::UNIX_EPOCH {
+            "Unknown".to_string()
+        } else {
+            match Timestamp::try_from(modified) {
+                Ok(ok) => ok.to_string(),
+                Err(_) => "Unknown".to_string(),
+            }
+        };
+
+        let created = match metadata.created() {
+            Ok(ok) => ok,
+            Err(_) => SystemTime::UNIX_EPOCH,
+        };
+        let created = if created == SystemTime::UNIX_EPOCH {
+            "Unknown".to_string()
+        } else {
+            match Timestamp::try_from(created) {
+                Ok(ok) => ok.to_string(),
+                Err(_) => "Unknown".to_string(),
+            }
+        };
+
+        {
+            let metadata_layout = Layout::vertical([
+                Constraint::Length(5),
+                Constraint::Length(3),
+                Constraint::Length(3),
+                Constraint::Length(3),
+            ])
+            .split(list_parts[2]);
+
+            let name_block = Paragraph::new(name)
+                .block(Block::bordered().title("Name"))
+                .wrap(Wrap { trim: false });
+            frame.render_widget(name_block, metadata_layout[0]);
+
+            let modified_block =
+                Paragraph::new(modified).block(Block::bordered().title("Modified"));
+            frame.render_widget(modified_block, metadata_layout[1]);
+
+            let created_block = Paragraph::new(created).block(Block::bordered().title("Created"));
+            frame.render_widget(created_block, metadata_layout[2]);
+        }
 
         if let Some(sub_screen) = &self.submenu {
             sub_screen.draw(frame);
