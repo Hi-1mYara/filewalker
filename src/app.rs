@@ -1,17 +1,18 @@
-use std::{fs, io::Stdout, path::PathBuf};
+use std::io::Stdout;
 
-use anyhow::Result;
-use log::warn;
+use color_eyre::{Result, eyre::Context};
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
     crossterm::event::{self, Event, KeyEventKind},
 };
-use serde::{Deserialize, Serialize};
 
-use crate::ui::{
-    browser::BrowserScreen,
-    screen::{Screen, ScreenReturn},
+use crate::{
+    settings::Settings,
+    ui::{
+        browser::BrowserScreen,
+        screen::{Screen, ScreenReturn},
+    },
 };
 
 pub struct App {
@@ -19,39 +20,14 @@ pub struct App {
     pub(crate) settings: Settings,
 }
 
-#[derive(Serialize, Deserialize, Debug, Default)]
-pub(crate) struct Settings {
-    pub(crate) forbidden_paths: Vec<PathBuf>,
-}
-
-impl Settings {
-    fn new() -> Self {
-        let path = PathBuf::from("forbid_list.yml");
-
-        match fs::read_to_string(path) {
-            Ok(c) => match yaml_serde::from_str(&c) {
-                Ok(v) => v,
-                Err(err) => {
-                    warn!("Failed to load forbidden path list: {}", err);
-                    Self::default()
-                }
-            },
-            Err(err) => {
-                warn!("Failed to load forbidden path list: {}", err);
-                Self::default()
-            }
-        }
-    }
-}
-
 impl App {
-    pub fn new() -> Self {
-        let settings = Settings::new();
+    pub fn new() -> Result<Self> {
+        let settings = Settings::new().wrap_err("Failed to load settings")?;
 
-        Self {
+        Ok(Self {
             screen: vec![Box::new(BrowserScreen::new(&settings))],
             settings,
-        }
+        })
     }
 
     pub fn run(&mut self, mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
@@ -60,9 +36,10 @@ impl App {
                 self.screen
                     .last()
                     .expect("there should be a screen to draw")
-                    .draw(frame)
+                    .draw(frame, &self.settings)
             })?;
             if self.handle_events()? {
+                self.settings.save()?;
                 break;
             };
         }
@@ -79,7 +56,7 @@ impl App {
                     .screen
                     .last_mut()
                     .expect("there should be a screen to draw")
-                    .handle_input(key_event)
+                    .handle_input(key_event, &mut self.settings)
                 {
                     ScreenReturn::PushScreen(screen) => self.screen.push(screen),
                     ScreenReturn::ReplaceScreen(screen) => {

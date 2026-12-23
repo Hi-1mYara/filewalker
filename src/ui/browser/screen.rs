@@ -9,8 +9,8 @@ use ratatui::{
 };
 
 use crate::{
-    app::Settings,
     filesystem::file::{Entry, TypeOption},
+    settings::Settings,
     ui::{
         browser::{
             HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
@@ -22,15 +22,13 @@ use crate::{
 
 pub(crate) struct BrowserScreen {
     pub(crate) dir: PathBuf,
-    pub(crate) hide_hidden: bool,
     pub(crate) entries: Vec<Entry>,
     pub(crate) selected: usize,
-    pub(crate) forbidden_paths: Vec<PathBuf>,
     pub(crate) submenu: Option<Box<dyn SubScreen<SearchScreenReturn>>>,
 }
 
 impl Screen for BrowserScreen {
-    fn draw(&self, frame: &mut ratatui::prelude::Frame) {
+    fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
@@ -69,7 +67,7 @@ impl Screen for BrowserScreen {
                 .highlight_style(HIGHLIGHT_STYLE)
                 .highlight_symbol(HIGHLIGHT_SYMBOL)
         } else {
-            List::new(["This directory is empty"])
+            List::new([" This directory is empty"])
         }
         .block(Block::default().borders(Borders::LEFT | Borders::TOP | Borders::BOTTOM));
 
@@ -86,16 +84,14 @@ impl Screen for BrowserScreen {
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
 
-        let instructions = Paragraph::new(vec![
-            Line::from(vec![
-                Span::raw("  [ Esc / q ] Quit   |   "),
-                Span::raw("[ \u{f0054} ] Move to selected   |   "),
-                Span::raw("[ \u{f004d} ] Move to parent   |   "),
-                Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
-                Span::raw("[ w ] Move to HOME   |   "),
-                Span::raw("[ s ] Search "),
-            ])
-        ])
+        let instructions = Paragraph::new(vec![Line::from(vec![
+            Span::raw("  [ Esc / q ] Quit   |   "),
+            Span::raw("[ \u{f0054} ] Move to selected   |   "),
+            Span::raw("[ \u{f004d} ] Move to parent   |   "),
+            Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
+            Span::raw("[ w ] Move to HOME   |   "),
+            Span::raw("[ s ] Search "),
+        ])])
         .block(Block::bordered());
 
         frame.render_widget(instructions, cons[2]);
@@ -105,7 +101,7 @@ impl Screen for BrowserScreen {
         }
     }
 
-    fn handle_input(&mut self, key: event::KeyEvent) -> ScreenReturn {
+    fn handle_input(&mut self, key: event::KeyEvent, settings: &mut Settings) -> ScreenReturn {
         let mut result = ScreenReturn::None;
 
         if let Some(sub_screen) = &mut self.submenu {
@@ -115,19 +111,19 @@ impl Screen for BrowserScreen {
                     self.dir = p;
                     self.dir.pop();
                     self.submenu = None;
-                    self.entries = Self::get_dirs(&self.dir, false)
+                    self.entries = Self::get_dirs(&self.dir, settings)
                 }
                 SearchScreenReturn::None => {}
             }
         } else {
             match key.code {
                 KeyCode::Char('q') | KeyCode::Esc => result = ScreenReturn::Exit,
-                KeyCode::Left => self.move_to_parent(),
-                KeyCode::Right => self.move_to_child(),
+                KeyCode::Left => self.move_to_parent(settings),
+                KeyCode::Right => self.move_to_child(settings),
                 KeyCode::Up => self.select_previous(),
                 KeyCode::Down => self.select_next(),
-                KeyCode::Char('h') => self.toggle_hidden(),
-                KeyCode::Char('w') => self.go_home(),
+                KeyCode::Char('h') => self.toggle_hidden(settings),
+                KeyCode::Char('w') => self.go_home(settings),
                 KeyCode::Char('s') => self.search(),
                 _ => result = ScreenReturn::None,
             }
@@ -148,21 +144,19 @@ impl BrowserScreen {
         Self {
             dir: home_dir.clone(),
             selected: 0,
-            entries: Self::get_dirs(&home_dir, true),
-            hide_hidden: true,
-            forbidden_paths: settings.forbidden_paths.clone(),
+            entries: Self::get_dirs(&home_dir, settings),
             submenu: None,
         }
     }
 
-    fn move_to_parent(&mut self) {
+    fn move_to_parent(&mut self, settings: &Settings) {
         self.dir.pop();
-        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
+        self.entries = Self::get_dirs(&self.dir, settings);
 
         self.selected = 0;
     }
 
-    fn move_to_child(&mut self) {
+    fn move_to_child(&mut self, settings: &Settings) {
         let selected = match self.entries.get(self.selected) {
             Some(e) => e,
             None => return,
@@ -172,41 +166,39 @@ impl BrowserScreen {
             return;
         }
 
-        if self.can_move(selected) {
+        if self.can_move(selected, settings) {
             self.dir = selected.dir().to_owned();
-            self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
+            self.entries = Self::get_dirs(&self.dir, settings);
             self.selected = 0;
         }
     }
 
     /// toggles the showing of hidden files
-    fn toggle_hidden(&mut self) {
-        self.hide_hidden = !self.hide_hidden;
+    fn toggle_hidden(&mut self, settings: &mut Settings) {
+        settings.filesystem.show_hidden_files = !settings.filesystem.show_hidden_files;
 
         self.selected = 0;
-        self.entries = Self::get_dirs(&self.dir, self.hide_hidden);
-    }
-
-    fn dir(&self) -> &PathBuf {
-        &self.dir
-    }
-
-    fn is_showing_hidden(&self) -> bool {
-        self.hide_hidden
+        self.entries = Self::get_dirs(&self.dir, settings);
     }
 
     /// Gets a vector containing all the files and directories in
     /// the current directory
-    fn get_dirs(dir: &PathBuf, hide: bool) -> Vec<Entry> {
+    fn get_dirs(dir: &PathBuf, settings: &Settings) -> Vec<Entry> {
         let mut w = WalkBuilder::new(dir)
             .max_depth(Some(1))
-            .hidden(hide)
-            .ignore(false)
+            // Have to invert here because `.hidden()`
+            // enables ignoring of hidden files, it does not enable
+            // the showing of hidden files. It's really
+            // counterintuitive man who tf wrote that
+            .hidden(!settings.filesystem.show_hidden_files)
+            .ignore(settings.filesystem.obey_ignore)
+            .git_ignore(settings.filesystem.obey_ignore)
             .build()
             .flatten()
             .map(|x| Entry::from(x.path()))
             .collect::<Vec<Entry>>();
 
+        // Sorting by directory, directory first, then files and such
         w.sort_by_key(|x| (!x.is_dir(), x.dir.clone()));
         // removes the current directory
         if let Some(position) = w.iter().position(|x| x.dir() == dir) {
@@ -217,18 +209,18 @@ impl BrowserScreen {
     }
 
     // Checks if the selected entry can be moved to, including the
-    fn can_move(&self, dir: &Entry) -> bool {
+    fn can_move(&self, dir: &Entry, settings: &Settings) -> bool {
         dir.is_dir() &&
             // no clue how this one works but it does
-            !self.forbidden_paths.contains(dir.dir())
+            !settings.filesystem.forbidden_paths.contains(dir.dir())
     }
 
     /// Attemps to set the current directory to the user's
     /// home directory
-    fn go_home(&mut self) {
+    fn go_home(&mut self, settings: &Settings) {
         if let Some(home_dir) = dirs::home_dir() {
             self.dir = home_dir;
-            self.entries = Self::get_dirs(&self.dir, self.hide_hidden)
+            self.entries = Self::get_dirs(&self.dir, settings)
         }
     }
 

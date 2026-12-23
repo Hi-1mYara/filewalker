@@ -1,0 +1,7 @@
+[filesystem]
+forbidden_paths = ["/dev"]
+show_hidden_files = false
+obey_ignore = false
+
+[other]
+is_stupid_setting = true
