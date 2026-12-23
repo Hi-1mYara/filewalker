@@ -17,7 +17,6 @@ use crate::{
             search::{SearchScreen, SearchScreenReturn},
         },
         screen::{Screen, ScreenReturn, SubScreen},
-        settings::screen::SettingsScreen,
     },
 };
 
@@ -126,9 +125,6 @@ impl Screen for BrowserScreen {
                 KeyCode::Char('h') => self.toggle_hidden(settings),
                 KeyCode::Char('w') => self.go_home(settings),
                 KeyCode::Char('s') => self.search(),
-                KeyCode::Delete => {
-                    return ScreenReturn::PushScreen(Box::new(SettingsScreen::default()));
-                }
                 _ => result = ScreenReturn::None,
             }
         }
