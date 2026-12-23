@@ -96,6 +96,17 @@ impl Screen for BrowserScreen {
 
         frame.render_widget(instructions, cons[2]);
 
+        let metadata = match self.entries.get(self.selected) {
+            Some(entry) => match entry.dir.metadata() {
+                Ok(m) => Paragraph::new(format!("{:#?}", m)),
+                Err(err) => Paragraph::new(format!("{:?}", err.kind())),
+            },
+            None => return,
+        }
+        .block(Block::bordered());
+
+        frame.render_widget(metadata, list_parts[2]);
+
         if let Some(sub_screen) = &self.submenu {
             sub_screen.draw(frame);
         }
