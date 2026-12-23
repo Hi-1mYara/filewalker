@@ -1,5 +1,6 @@
-use std::{path::PathBuf, time::SystemTime};
+use std::{os::unix::fs::MetadataExt, path::PathBuf, time::SystemTime};
 
+use byte_unit::Byte;
 use ignore::WalkBuilder;
 use jiff::Timestamp;
 use ratatui::{
@@ -146,11 +147,14 @@ impl Screen for BrowserScreen {
             }
         };
 
+        let size = Byte::from_u64(metadata.size()).get_appropriate_unit(byte_unit::UnitType::Binary);
+
         // this took up most of my screen vertically, it sucked balls
 
         { // Display of metadata
             let metadata_layout = Layout::vertical([
                 Constraint::Length(5),
+                Constraint::Length(3),
                 Constraint::Length(3),
                 Constraint::Length(3),
                 Constraint::Length(3),
@@ -163,15 +167,19 @@ impl Screen for BrowserScreen {
             frame.render_widget(name_block, metadata_layout[0]);
 
             let type_block = 
-                Paragraph::new(file_type).block(Block::bordered().title("Type"));
+            Paragraph::new(file_type).block(Block::bordered().title("Type"));
             frame.render_widget(type_block, metadata_layout[1]);
-
+            
             let modified_block =
                 Paragraph::new(modified).block(Block::bordered().title("Modified"));
             frame.render_widget(modified_block, metadata_layout[2]);
-
+            
             let created_block = Paragraph::new(created).block(Block::bordered().title("Created"));
             frame.render_widget(created_block, metadata_layout[3]);
+
+            let size_block = 
+                Paragraph::new(format!("{size:.2}",)).block(Block::bordered().title("Size"));
+            frame.render_widget(size_block, metadata_layout[4]);
         }
 
         if let Some(sub_screen) = &self.submenu {
