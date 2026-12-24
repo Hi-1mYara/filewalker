@@ -99,38 +99,37 @@ impl Screen for BrowserScreen {
         frame.render_widget(instructions, cons[2]);
 
         // feels kinda meandering, but the following code is what I am doing
-
-        let metadata = match self.entries.get(self.selected) {
-            Some(entry) => match entry.dir.metadata() {
-                Ok(m) => m,
-                Err(err) => return,
-            },
-            None => return,
-        };
-
-        let name = match self.entries.get(self.selected) {
-            Some(entry) => match entry.file_name() {
-                Some(n) => n.display().to_string(),
-                None => "Unknown".to_string(),
-            },
-            None => "Unknown".to_string(),
-        };
-
-        let file_type = match self.entries.get(self.selected) {
-            Some(entry) => entry.file_type().to_string(),
-            None => "Unknown".to_string(),
-        };
-
-        let modified = get_time_from_system_time(metadata.modified());
-        let created = get_time_from_system_time(metadata.created());
-
-        let size =
-            Byte::from_u64(metadata.size()).get_appropriate_unit(byte_unit::UnitType::Binary);
-
-        // this once took up most of my screen vertically, it sucked balls lmao
-        // I should abstract stuff more often
-
         {
+            let metadata = match self.entries.get(self.selected) {
+                Some(entry) => entry.dir.metadata().ok(),
+                None => None,
+            };
+
+            let (created, modified, size) = if let Some(metadata) = metadata {
+                (
+                    get_time_from_system_time(metadata.modified()),
+                    get_time_from_system_time(metadata.created()),
+                    metadata.size(),
+                )
+            } else {
+                ("Unknown".into(), "Unknown".into(), 0)
+            };
+
+            let name = match self.entries.get(self.selected) {
+                Some(entry) => match entry.file_name() {
+                    Some(n) => n.display().to_string(),
+                    None => "Unknown".to_string(),
+                },
+                None => "Unknown".to_string(),
+            };
+
+            let file_type = match self.entries.get(self.selected) {
+                Some(entry) => entry.file_type().to_string(),
+                None => "Unknown".to_string(),
+            };
+
+            let size = Byte::from_u64(size).get_appropriate_unit(byte_unit::UnitType::Binary);
+
             // Display of metadata
             let metadata_layout = Layout::vertical([
                 Constraint::Length(5),
