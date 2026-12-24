@@ -1,4 +1,4 @@
-use std::{os::unix::fs::MetadataExt, path::PathBuf, time::SystemTime};
+use std::{io, os::unix::fs::MetadataExt, path::PathBuf, time::SystemTime};
 
 use byte_unit::Byte;
 use ignore::WalkBuilder;
@@ -121,37 +121,17 @@ impl Screen for BrowserScreen {
             None => "Unknown".to_string(),
         };
 
-        let modified = match metadata.modified() {
-            Ok(ok) => ok,
-            Err(_) => SystemTime::UNIX_EPOCH,
-        };
-        let modified = if modified == SystemTime::UNIX_EPOCH {
-            "Unknown".to_string()
-        } else {
-            match Timestamp::try_from(modified) {
-                Ok(ok) => ok.to_string(),
-                Err(_) => "Unknown".to_string(),
-            }
-        };
+        let modified = get_time_from_system_time(metadata.modified());
+        let created = get_time_from_system_time(metadata.created());
 
-        let created = match metadata.created() {
-            Ok(ok) => ok,
-            Err(_) => SystemTime::UNIX_EPOCH,
-        };
-        let created = if created == SystemTime::UNIX_EPOCH {
-            "Unknown".to_string()
-        } else {
-            match Timestamp::try_from(created) {
-                Ok(ok) => ok.to_string(),
-                Err(_) => "Unknown".to_string(),
-            }
-        };
+        let size =
+            Byte::from_u64(metadata.size()).get_appropriate_unit(byte_unit::UnitType::Binary);
 
-        let size = Byte::from_u64(metadata.size()).get_appropriate_unit(byte_unit::UnitType::Binary);
+        // this once took up most of my screen vertically, it sucked balls lmao
+        // I should abstract stuff more often
 
-        // this took up most of my screen vertically, it sucked balls
-
-        { // Display of metadata
+        {
+            // Display of metadata
             let metadata_layout = Layout::vertical([
                 Constraint::Length(5),
                 Constraint::Length(3),
@@ -166,18 +146,17 @@ impl Screen for BrowserScreen {
                 .wrap(Wrap { trim: false });
             frame.render_widget(name_block, metadata_layout[0]);
 
-            let type_block = 
-            Paragraph::new(file_type).block(Block::bordered().title("Type"));
+            let type_block = Paragraph::new(file_type).block(Block::bordered().title("Type"));
             frame.render_widget(type_block, metadata_layout[1]);
-            
+
             let modified_block =
                 Paragraph::new(modified).block(Block::bordered().title("Modified"));
             frame.render_widget(modified_block, metadata_layout[2]);
-            
+
             let created_block = Paragraph::new(created).block(Block::bordered().title("Created"));
             frame.render_widget(created_block, metadata_layout[3]);
 
-            let size_block = 
+            let size_block =
                 Paragraph::new(format!("{size:.2}",)).block(Block::bordered().title("Size"));
             frame.render_widget(size_block, metadata_layout[4]);
         }
@@ -216,6 +195,21 @@ impl Screen for BrowserScreen {
         }
 
         result
+    }
+}
+
+fn get_time_from_system_time(time: io::Result<SystemTime>) -> String {
+    let modified = match time {
+        Ok(ok) => ok,
+        Err(_) => SystemTime::UNIX_EPOCH,
+    };
+    if modified == SystemTime::UNIX_EPOCH {
+        "Unknown".to_string()
+    } else {
+        match Timestamp::try_from(modified) {
+            Ok(ok) => ok.to_string(),
+            Err(_) => "Unknown".to_string(),
+        }
     }
 }
 
