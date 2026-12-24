@@ -216,6 +216,10 @@ fn prettify_system_time(t: io::Result<SystemTime>) -> String {
             Ok(ok) => ok,
             Err(_) => return UNKNOWN_STR.to_string(),
         };
+    if utc == std::time::UNIX_EPOCH {
+        return UNKNOWN_STR.to_string();
+    }
+    
     let local = utc.to_offset(match time::UtcOffset::local_offset_at(utc) {
         Ok(ok) => ok,
         Err(_) => return UNKNOWN_STR.to_string(),
