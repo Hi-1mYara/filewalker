@@ -234,7 +234,7 @@ impl SearchScreen {
             .location(path)
             .search_input(&self.target)
             .depth(self.depth)
-            .limit(200)
+            .limit(2000)
             .ignore_case();
 
         if self.show_hidden {
