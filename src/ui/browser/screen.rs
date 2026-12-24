@@ -188,6 +188,7 @@ impl Screen for BrowserScreen {
                 KeyCode::Char('h') => self.toggle_hidden(settings),
                 KeyCode::Char('w') => self.go_home(settings),
                 KeyCode::Char('s') => self.search(),
+                KeyCode::Char('f') => self.open_file(),
                 _ => result = ScreenReturn::None,
             }
         }
@@ -352,5 +353,14 @@ impl BrowserScreen {
 
     fn search(&mut self) {
         self.submenu = Some(Box::new(SearchScreen::default()))
+    }
+
+    fn open_file(&self) {
+        let path = match self.entries.get(self.selected) {
+            Some(p) => &p.dir,
+            None => return,
+        };
+
+        opener::open(path).expect("Failure to open path");
     }
 }
