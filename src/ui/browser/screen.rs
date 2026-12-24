@@ -199,7 +199,7 @@ impl Screen for BrowserScreen {
 // Very modified version of steffahn's code from the Rust forums
 // https://users.rust-lang.org/t/how-to-get-year-month-day-etc-from-systemtime/84588/2
 
-/// function to get a prettier version of a SystemTime, returns `"Unknown"` on any error
+/// Function to get a prettier version of a SystemTime, returns `"Unknown"` on any error
 fn prettify_system_time(t: io::Result<SystemTime>) -> String {
     const UNKNOWN_STR: &str = "Unknown";
 

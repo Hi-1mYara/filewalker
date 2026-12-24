@@ -11,7 +11,6 @@ mod settings;
 mod ui;
 
 fn main() -> Result<()> {
-    let _ = env_logger::builder().build();
     color_eyre::install()?;
 
     let mut app = App::new()?;
