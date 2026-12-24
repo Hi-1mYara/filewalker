@@ -2,7 +2,6 @@ use std::{io, os::unix::fs::MetadataExt, path::PathBuf, time::SystemTime};
 
 use byte_unit::Byte;
 use ignore::WalkBuilder;
-use jiff::Timestamp;
 use ratatui::{
     crossterm::event::{self, KeyCode},
     layout::{Alignment, Constraint, Layout},
@@ -107,8 +106,8 @@ impl Screen for BrowserScreen {
 
             let (created, modified, size) = if let Some(metadata) = metadata {
                 (
-                    get_time_from_system_time(metadata.modified()),
-                    get_time_from_system_time(metadata.created()),
+                    prettify_system_time(metadata.created()),
+                    prettify_system_time(metadata.modified()),
                     metadata.size(),
                 )
             } else {
@@ -197,18 +196,36 @@ impl Screen for BrowserScreen {
     }
 }
 
-fn get_time_from_system_time(time: io::Result<SystemTime>) -> String {
-    let modified = match time {
+// Very modified version of steffahn's code from the Rust forums
+// https://users.rust-lang.org/t/how-to-get-year-month-day-etc-from-systemtime/84588/2
+
+/// function to get a prettier version of a SystemTime, returns `"Unknown"` on any error
+fn prettify_system_time(t: io::Result<SystemTime>) -> String {
+    const UNKNOWN_STR: &str = "Unknown";
+
+    let t = match t {
         Ok(ok) => ok,
-        Err(_) => SystemTime::UNIX_EPOCH,
+        Err(_) => return UNKNOWN_STR.to_string(),
     };
-    if modified == SystemTime::UNIX_EPOCH {
-        "Unknown".to_string()
-    } else {
-        match Timestamp::try_from(modified) {
-            Ok(ok) => ok.to_string(),
-            Err(_) => "Unknown".to_string(),
-        }
+
+    let utc = time::OffsetDateTime::UNIX_EPOCH
+        + match time::Duration::try_from(match t.duration_since(std::time::UNIX_EPOCH) {
+            Ok(ok) => ok,
+            Err(_) => return UNKNOWN_STR.to_string(),
+        }) {
+            Ok(ok) => ok,
+            Err(_) => return UNKNOWN_STR.to_string(),
+        };
+    let local = utc.to_offset(match time::UtcOffset::local_offset_at(utc) {
+        Ok(ok) => ok,
+        Err(_) => return UNKNOWN_STR.to_string(),
+    });
+
+    match local.format(time::macros::format_description!(
+        "[hour]:[minute]:[second] [day] [month repr:long] [year]"
+    )) {
+        Ok(str) => str,
+        Err(_) => UNKNOWN_STR.to_string(),
     }
 }
 

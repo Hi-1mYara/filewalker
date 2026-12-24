@@ -11,7 +11,7 @@ dirs = "7.0.0"
 env_logger = "0.11.13"
 ignore = "0.4.35"
 infer = "0.22.0"
-jiff = "1.1.1"
+time = { version = "0.3.17", features = ["local-offset", "formatting", "macros"] }
 log = "0.4.35"
 ratatui = "0.30.2"
 rust_search = "2.2.1"
