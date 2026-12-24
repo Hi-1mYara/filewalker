@@ -247,6 +247,7 @@ impl SearchScreen {
 
     fn reset_search(&mut self) {
         self.depth = 1;
+        self.target = String::new();
         self.location = String::new();
         self.show_hidden = false;
         self.selected_field = SelectedField::Target;
