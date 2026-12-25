@@ -25,7 +25,7 @@ pub(crate) struct OtherSettings {
 
 impl Settings {
     pub fn new() -> Result<Self> {
-        let path = PathBuf::from(SETTINGS_FILE);
+        let path = Self::settings_path();
 
         let str = fs::read_to_string(&path)
             .wrap_err(format!("Could not read from {}", path.display()))?;
@@ -36,8 +36,18 @@ impl Settings {
     pub fn save(&self) -> Result {
         let settings_str = toml::to_string_pretty(self)?;
 
-        fs::write(SETTINGS_FILE, settings_str)?;
+        fs::write(Self::settings_path(), settings_str)?;
 
         Ok(())
+    }
+
+    fn settings_path() -> PathBuf {
+        if cfg!(debug_assertions) {
+            PathBuf::from("data/settings.toml")
+        } else {
+            let mut p = dirs::config_dir().expect("You should have a home directory");
+            p.push("filewalker/settings.toml");
+            p            
+        }
     }
 }
