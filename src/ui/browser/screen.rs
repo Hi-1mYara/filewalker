@@ -89,6 +89,7 @@ impl Screen for BrowserScreen {
             Span::raw("  [ Esc / q ] Quit   |   "),
             Span::raw("[ \u{f0054} ] Move to selected   |   "),
             Span::raw("[ \u{f004d} ] Move to parent   |   "),
+            Span::raw("[ f ] Open   |   "),
             Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
             Span::raw("[ w ] Move to HOME   |   "),
             Span::raw("[ s ] Search "),
@@ -171,10 +172,15 @@ impl Screen for BrowserScreen {
             match sub_screen.handle_input(key) {
                 SearchScreenReturn::Stop => self.submenu = None,
                 SearchScreenReturn::Path(p) => {
-                    self.dir = p;
+                    self.dir = p.clone();
                     self.dir.pop();
                     self.submenu = None;
-                    self.entries = Self::get_dirs(&self.dir, settings)
+                    self.entries = Self::get_dirs(&self.dir, settings);
+                    self.selected = self
+                        .entries
+                        .iter()
+                        .position(|x| x.dir == p)
+                        .expect("This path should exist");
                 }
                 SearchScreenReturn::None => {}
             }
@@ -188,6 +194,7 @@ impl Screen for BrowserScreen {
                 KeyCode::Char('h') => self.toggle_hidden(settings),
                 KeyCode::Char('w') => self.go_home(settings),
                 KeyCode::Char('s') => self.search(),
+                KeyCode::Char('f') => self.open_file(),
                 _ => result = ScreenReturn::None,
             }
         }
@@ -352,5 +359,14 @@ impl BrowserScreen {
 
     fn search(&mut self) {
         self.submenu = Some(Box::new(SearchScreen::default()))
+    }
+
+    fn open_file(&self) {
+        let path = match self.entries.get(self.selected) {
+            Some(p) => &p.dir,
+            None => return,
+        };
+
+        let _ = opener::open(path);
     }
 }
