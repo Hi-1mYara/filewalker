@@ -89,7 +89,7 @@ impl Screen for BrowserScreen {
             Span::raw("  [ Esc / q ] Quit   |   "),
             Span::raw("[ \u{f0054} ] Move to selected   |   "),
             Span::raw("[ \u{f004d} ] Move to parent   |   "),
-            Span::raw("[ f ] Open "),
+            Span::raw("[ f ] Open   |   "),
             Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
             Span::raw("[ w ] Move to HOME   |   "),
             Span::raw("[ s ] Search "),
@@ -362,6 +362,6 @@ impl BrowserScreen {
             None => return,
         };
 
-        opener::open(path).expect("Failure to open path");
+        let _ = opener::open(path);
     }
 }
