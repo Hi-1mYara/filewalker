@@ -1,11 +1,12 @@
-use std::path::PathBuf;
+use std::{io, os::unix::fs::MetadataExt, path::PathBuf, time::SystemTime};
 
+use byte_unit::Byte;
 use ignore::WalkBuilder;
 use ratatui::{
     crossterm::event::{self, KeyCode},
     layout::{Alignment, Constraint, Layout},
     text::{Line, Span},
-    widgets::{Block, Borders, List, ListState, Paragraph},
+    widgets::{Block, Borders, List, ListState, Paragraph, Wrap},
 };
 
 use crate::{
@@ -96,6 +97,68 @@ impl Screen for BrowserScreen {
 
         frame.render_widget(instructions, cons[2]);
 
+        // feels kinda meandering, but the following code is what I am doing
+        {
+            let metadata = match self.entries.get(self.selected) {
+                Some(entry) => entry.dir.metadata().ok(),
+                None => None,
+            };
+
+            let (created, modified, size) = if let Some(metadata) = metadata {
+                (
+                    prettify_system_time(metadata.created()),
+                    prettify_system_time(metadata.modified()),
+                    metadata.size(),
+                )
+            } else {
+                ("Unknown".into(), "Unknown".into(), 0)
+            };
+
+            let name = match self.entries.get(self.selected) {
+                Some(entry) => match entry.file_name() {
+                    Some(n) => n.display().to_string(),
+                    None => "Unknown".to_string(),
+                },
+                None => "Unknown".to_string(),
+            };
+
+            let file_type = match self.entries.get(self.selected) {
+                Some(entry) => entry.file_type().to_string(),
+                None => "Unknown".to_string(),
+            };
+
+            let size = Byte::from_u64(size).get_appropriate_unit(byte_unit::UnitType::Binary);
+
+            // Display of metadata
+            let metadata_layout = Layout::vertical([
+                Constraint::Length(5),
+                Constraint::Length(3),
+                Constraint::Length(3),
+                Constraint::Length(3),
+                Constraint::Length(3),
+            ])
+            .split(list_parts[2]);
+
+            let name_block = Paragraph::new(name)
+                .block(Block::bordered().title("Name"))
+                .wrap(Wrap { trim: false });
+            frame.render_widget(name_block, metadata_layout[0]);
+
+            let type_block = Paragraph::new(file_type).block(Block::bordered().title("Type"));
+            frame.render_widget(type_block, metadata_layout[1]);
+
+            let modified_block =
+                Paragraph::new(modified).block(Block::bordered().title("Modified"));
+            frame.render_widget(modified_block, metadata_layout[2]);
+
+            let created_block = Paragraph::new(created).block(Block::bordered().title("Created"));
+            frame.render_widget(created_block, metadata_layout[3]);
+
+            let size_block =
+                Paragraph::new(format!("{size:.2}",)).block(Block::bordered().title("Size"));
+            frame.render_widget(size_block, metadata_layout[4]);
+        }
+
         if let Some(sub_screen) = &self.submenu {
             sub_screen.draw(frame);
         }
@@ -130,6 +193,43 @@ impl Screen for BrowserScreen {
         }
 
         result
+    }
+}
+
+// Very modified version of steffahn's code from the Rust forums
+// https://users.rust-lang.org/t/how-to-get-year-month-day-etc-from-systemtime/84588/2
+
+/// Function to get a prettier version of a SystemTime, returns `"Unknown"` on any error
+fn prettify_system_time(t: io::Result<SystemTime>) -> String {
+    const UNKNOWN_STR: &str = "Unknown";
+
+    let t = match t {
+        Ok(ok) => ok,
+        Err(_) => return UNKNOWN_STR.to_string(),
+    };
+
+    let utc = time::OffsetDateTime::UNIX_EPOCH
+        + match time::Duration::try_from(match t.duration_since(std::time::UNIX_EPOCH) {
+            Ok(ok) => ok,
+            Err(_) => return UNKNOWN_STR.to_string(),
+        }) {
+            Ok(ok) => ok,
+            Err(_) => return UNKNOWN_STR.to_string(),
+        };
+    if utc == std::time::UNIX_EPOCH {
+        return UNKNOWN_STR.to_string();
+    }
+    
+    let local = utc.to_offset(match time::UtcOffset::local_offset_at(utc) {
+        Ok(ok) => ok,
+        Err(_) => return UNKNOWN_STR.to_string(),
+    });
+
+    match local.format(time::macros::format_description!(
+        "[hour]:[minute]:[second] [day] [month repr:long] [year]"
+    )) {
+        Ok(str) => str,
+        Err(_) => UNKNOWN_STR.to_string(),
     }
 }
 

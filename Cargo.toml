@@ -1,15 +1,16 @@
 [package]
 name = "filewalker"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license-file = "LICENSE"
 
 [dependencies]
+byte-unit = "5.2.6"
 color-eyre = "0.6.5"
 dirs = "7.0.0"
-env_logger = "0.11.13"
 ignore = "0.4.35"
 infer = "0.22.0"
+time = { version = "0.3.17", features = ["local-offset", "formatting", "macros"] }
 log = "0.4.35"
 ratatui = "0.30.2"
 rust_search = "2.2.1"

@@ -166,6 +166,7 @@ fn get_icon(ext: &str) -> &str {
         "config" => NO_ICON,
         "info" => "\u{e66a}",
         "txt" | "text" => "\u{f09a8}",
+        "toml" => "\u{e6b2}",
 
         "odt" => NO_ICON,
         "pdf" => "\u{f1c1}",
