@@ -172,11 +172,15 @@ impl Screen for BrowserScreen {
             match sub_screen.handle_input(key) {
                 SearchScreenReturn::Stop => self.submenu = None,
                 SearchScreenReturn::Path(p) => {
-                    self.dir = p;
+                    self.dir = p.clone();
                     self.dir.pop();
                     self.submenu = None;
                     self.entries = Self::get_dirs(&self.dir, settings);
-                    self.selected = 0;
+                    self.selected = self
+                        .entries
+                        .iter()
+                        .position(|x| x.dir == p)
+                        .expect("This path should exist");
                 }
                 SearchScreenReturn::None => {}
             }
