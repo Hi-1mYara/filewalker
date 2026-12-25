@@ -47,7 +47,7 @@ impl Settings {
         } else {
             let mut p = dirs::config_dir().expect("You should have a home directory");
             p.push("filewalker/settings.toml");
-            p            
+            p
         }
     }
 }

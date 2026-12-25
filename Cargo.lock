@@ -554,11 +554,9 @@ dependencies = [
  "dirs",
  "ignore",
  "infer",
- "log",
  "ratatui",
  "rust_search",
  "serde",
- "strum",
  "time",
  "toml",
 ]
