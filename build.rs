@@ -3,10 +3,16 @@ use std::fs;
 use color_eyre::Result;
 use dirs;
 
-/// Copy the contents of `data/settings.toml` to the appropriate location
 fn main() -> Result {
     color_eyre::install()?;
+    
+    copy_settings_file()?;
 
+    Ok(())
+}
+
+/// Copy the contents of `data/settings.toml` to the appropriate location
+fn copy_settings_file() -> Result {
     let settings_file = include_str!("data/settings.toml");
     
     let target_path = {
