@@ -175,7 +175,8 @@ impl Screen for BrowserScreen {
                     self.dir = p;
                     self.dir.pop();
                     self.submenu = None;
-                    self.entries = Self::get_dirs(&self.dir, settings)
+                    self.entries = Self::get_dirs(&self.dir, settings);
+                    self.selected = 0;
                 }
                 SearchScreenReturn::None => {}
             }
