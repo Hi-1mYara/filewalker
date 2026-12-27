@@ -331,6 +331,7 @@ impl BrowserScreen {
     fn go_home(&mut self, settings: &Settings) {
         if let Some(home_dir) = dirs::home_dir() {
             self.dir = home_dir;
+            self.selected = 0;
             self.entries = Self::get_dirs(&self.dir, settings)
         }
     }
