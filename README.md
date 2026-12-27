@@ -1,17 +1,20 @@
 <h1 align="center">Filewalker</h1>
-<h2 align="center">A TUI file browser that fits fits nicely into your IDE
+<h2 align="center">A TUI file browser that fits fits nicely into your IDE's terminal!
 
 <p align="center">
+  <br>
   <a href="#overview">Overview</a> •
   <a href="#features">Features</a> •
   <a href="#planned-features">Planned features</a> •
   <a href="#installation">Installation</a> •
+  <a href="#configuration">Configuration</a> •
+  <a href="#reporting issues">Reporting issues</a> •
   <a href="#credits">Credits</a>
 </p>
 
 ## Overview
 
-> [!IMPORTANT]
+> [!WARNING]
 > This project has may or may not get maintained further,
 > install at your own risk!
 
@@ -39,6 +42,9 @@ If you use this in another terminal and it works, open an issue and I will add i
 
 ## Installation
 
+This program depends heavily on `xdg-open` for opening files,
+I do not know what happens when you don't have it.
+
 If you do not have Rust installed, follow the installation guide [here](https://doc.rust-lang.org/book/ch01-01-installation.html).
 
 > [!CAUTION]
@@ -56,9 +62,14 @@ cd filewalker/
 # Build the project
 # the executable will be found in target/release/filewalker
 cargo build --release
+
+# OR
+# This wil automatically make it available, 
+# as ~/.cargo/bin should be included in $PATH
+cargo install --path .
 ```
 
-If you wish to execute the program from the command line by its name alone, put it in $HOME/.cargo/bin
+If you wish to execute the program from the command line by its name alone, include it in `$PATH`
 
 ## Reporting issues
 
