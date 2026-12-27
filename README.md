@@ -1,0 +1,78 @@
+<h1 align="center">Filewalker</h1>
+<h2 align="center">A TUI file browser that fits fits nicely into your IDE
+
+<p align="center">
+  <a href="#overview">Overview</a> •
+  <a href="#features">Features</a> •
+  <a href="#planned-features">Planned features</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#credits">Credits</a>
+</p>
+
+## Overview
+
+> [!IMPORTANT]
+> This project has may or may not get maintained further,
+> install at your own risk!
+
+Placeholder
+
+## Features
+
+### Tested terminals
+
+- Ptyxis
+- GNOME terminal
+- Konsole
+- Kitty
+- Visual Studio Code terminal (With appropriate font)
+- Zed terminal
+- Kate terminal
+
+If you use this in another terminal and it works, open an issue and I will add it to the list.
+
+## Planned features
+
+- [ ] Command line arguments
+- [ ] Theming
+- [ ] Clear display of errors at runtime
+
+## Installation
+
+If you do not have Rust installed, follow the installation guide [here](https://doc.rust-lang.org/book/ch01-01-installation.html).
+
+> [!CAUTION]
+> This program is built for Linux systems, do not expect it
+> to compile or run well on any other systems
+
+### Building from source
+
+```bash
+# Clone the repository
+# run this command in a directory of your choosing
+git clone https://github.com/Hi-1mYara/filewalker
+cd filewalker/
+
+# Build the project
+# the executable will be found in target/release/filewalker
+cargo build --release
+```
+
+If you wish to execute the program from the command line by its name alone, put it in $HOME/.cargo/bin
+
+## Reporting issues
+
+When you see a problem in the code, run into bugs or the README/license is wrong, please open an issue.
+Include in your report the steps to reproduce the errors and your operating system.
+If you think there is something else about the configuration of your system that may be causing the problem, include that too.  
+
+### Reporting guidelines
+
+- Be civil and respectful
+- Keep it to the problem at hand
+  - Only comment on technical details
+  - Keep any personal details out of the issue, for both your privacy and for reducing clutter in your report
+
+## Credits
+
+- Hi_1mYara (as in, me)
