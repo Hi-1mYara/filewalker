@@ -1,4 +1,4 @@
-use std::{io, os::unix::fs::MetadataExt, path::PathBuf, time::SystemTime};
+use std::{io, path::PathBuf, time::SystemTime};
 
 use byte_unit::Byte;
 use ignore::WalkBuilder;
