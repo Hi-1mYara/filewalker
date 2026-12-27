@@ -78,7 +78,14 @@ impl Screen for BrowserScreen {
         let type_list = &self
             .entries
             .iter()
-            .map(|entry| Line::raw(entry.file_type().to_string()).alignment(Alignment::Right))
+            .map(|entry| {
+                Line::raw(if entry.is_dir() {
+                    String::from("")
+                } else {
+                    format!("{:.2}", entry.size)
+                })
+                .alignment(Alignment::Right)
+            })
             .collect::<List>()
             .highlight_style(HIGHLIGHT_STYLE)
             .block(Block::default().borders(Borders::RIGHT | Borders::TOP | Borders::BOTTOM));
@@ -90,13 +97,13 @@ impl Screen for BrowserScreen {
                 Span::raw("  [ Esc / q ] Quit   |   "),
                 Span::raw("[ \u{f0054} ] Move to selected   |   "),
                 Span::raw("[ \u{f004d} ] Move to parent   |   "),
-                Span::raw("[ s ] Search ")
+                Span::raw("[ s ] Search "),
             ]),
             Line::from(vec![
                 Span::raw("  [ f ] Open         |   "),
                 Span::raw("[ \u{f005d} \u{f0045} ] Move in list     |   "),
                 Span::raw("[ w ] Move to HOME     |   "),
-            ])
+            ]),
         ])
         .block(Block::bordered());
 
@@ -109,14 +116,13 @@ impl Screen for BrowserScreen {
                 None => None,
             };
 
-            let (created, modified, size) = if let Some(metadata) = metadata {
+            let (created, modified) = if let Some(metadata) = metadata {
                 (
                     prettify_system_time(metadata.created()),
                     prettify_system_time(metadata.modified()),
-                    metadata.size(),
                 )
             } else {
-                ("Unknown".into(), "Unknown".into(), 0)
+                ("Unknown".into(), "Unknown".into())
             };
 
             let name = match self.entries.get(self.selected) {
@@ -132,7 +138,10 @@ impl Screen for BrowserScreen {
                 None => "Unknown".to_string(),
             };
 
-            let size = Byte::from_u64(size).get_appropriate_unit(byte_unit::UnitType::Binary);
+            let size = match self.entries.get(self.selected) {
+                Some(e) => e.size,
+                None => Byte::get_appropriate_unit(&Byte::from_u64(0), byte_unit::UnitType::Binary),
+            };
 
             // Display of metadata
             let metadata_layout = Layout::vertical([
