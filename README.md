@@ -1,4 +1,7 @@
 <h1 align="center">Filewalker</h1>
+
+![image](./img/demo.png)
+
 <h2 align="center">A TUI file browser that fits fits nicely into your IDE's terminal!
 
 <p align="center">
