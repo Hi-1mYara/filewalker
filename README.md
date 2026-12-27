@@ -8,7 +8,7 @@
   <a href="#planned-features">Planned features</a> •
   <a href="#installation">Installation</a> •
   <a href="#configuration">Configuration</a> •
-  <a href="#reporting issues">Reporting issues</a> •
+  <a href="#reporting-issues">Reporting issues</a> •
   <a href="#credits">Credits</a>
 </p>
 
@@ -59,17 +59,35 @@ If you do not have Rust installed, follow the installation guide [here](https://
 git clone https://github.com/Hi-1mYara/filewalker
 cd filewalker/
 
-# Build the project
-# the executable will be found in target/release/filewalker
-cargo build --release
-
-# OR
+# (RECOMMENDED)
 # This wil automatically make it available, 
 # as ~/.cargo/bin should be included in $PATH
 cargo install --path .
+
+# OR
+# Build the project
+# the executable will be found in target/release/filewalker
+cargo build --release
 ```
 
 If you wish to execute the program from the command line by its name alone, include it in `$PATH`
+
+## Configuration
+
+The settings file, which is found at `$HOME/.config/filewalker/settings.toml`, is a toml file with the following options:
+
+> [!NOTE]
+> A wiki on GitHub is planned, but it is not guaranteed.
+
+```toml
+[filesystem]
+forbidden_paths = ["/dev"]
+show_hidden_files = false
+obey_ignore = false
+
+[other]
+is_stupid_setting = true
+```
 
 ## Reporting issues
 
@@ -79,10 +97,10 @@ If you think there is something else about the configuration of your system that
 
 ### Reporting guidelines
 
-- Be civil and respectful
-- Keep it to the problem at hand
-  - Only comment on technical details
-  - Keep any personal details out of the issue, for both your privacy and for reducing clutter in your report
+- Be civil and respectful.
+- Keep it to the problem at hand.
+  - Only comment on technical details.
+  - Keep any personal details out of the issue, for both your privacy and for reducing clutter in your report.
 
 ## Credits
 

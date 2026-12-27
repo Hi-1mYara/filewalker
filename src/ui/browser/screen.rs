@@ -85,15 +85,19 @@ impl Screen for BrowserScreen {
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
 
-        let instructions = Paragraph::new(vec![Line::from(vec![
-            Span::raw("  [ Esc / q ] Quit   |   "),
-            Span::raw("[ \u{f0054} ] Move to selected   |   "),
-            Span::raw("[ \u{f004d} ] Move to parent   |   "),
-            Span::raw("[ f ] Open   |   "),
-            Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
-            Span::raw("[ w ] Move to HOME   |   "),
-            Span::raw("[ s ] Search "),
-        ])])
+        let instructions = Paragraph::new(vec![
+            Line::from(vec![
+                Span::raw("  [ Esc / q ] Quit   |   "),
+                Span::raw("[ \u{f0054} ] Move to selected   |   "),
+                Span::raw("[ \u{f004d} ] Move to parent   |   "),
+                Span::raw("[ s ] Search ")
+            ]),
+            Line::from(vec![
+                Span::raw("  [ f ] Open         |   "),
+                Span::raw("[ \u{f005d} \u{f0045} ] Move in list     |   "),
+                Span::raw("[ w ] Move to HOME     |   "),
+            ])
+        ])
         .block(Block::bordered());
 
         frame.render_widget(instructions, cons[2]);
