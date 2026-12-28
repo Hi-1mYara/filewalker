@@ -84,8 +84,7 @@ If you use this in another terminal and it works, open an issue and I will add i
 ```bash
 # Clone the repository
 # run this command in a directory of your choosing
-git clone https://github.com/Hi-1mYara/filewalker
-cd filewalker/
+git clone https://github.com/Hi-1mYara/filewalker.git
 
 # (RECOMMENDED)
 # This wil automatically make it available, 
