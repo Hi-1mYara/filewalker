@@ -18,12 +18,6 @@
 [![Cooked Up With Ratatui!](https://img.shields.io/badge/Cooked_up_with_Ratatui!-000?logo=ratatui&logoColor=fff)](https://ratatui.rs/)
 [![Hope This Doesn't Rust Away...](https://img.shields.io/badge/Hope_this_doesn't_Rust_away...-f75400?logo=rust&logoColor=fff)](https://rust-lang.org/)
 
-<!-- <p align="center">
-    <a href="https://rust-lang.org/">
-      <img alt="[Rust] It's pretty quick!" src="https://img.shields.io/badge/It%27s_pretty_quick!-black?logo=rust&logoColor=white">
-    </a>
-</p> -->
-
 ## Overview
 
 > [!WARNING]
