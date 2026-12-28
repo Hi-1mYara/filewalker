@@ -30,7 +30,7 @@
 > This project has may or may not get maintained further,
 > install at your own risk!
 
-Ever thought about having a little file browser, but don't want to have a whole other window outside of your IDE?
+Ever needed a little file browser while working on a project, but don't want to have a whole other window outside of your IDE?
 
 No? Okay... Well anyway. I did! So I made Filewalker, a file browser that fits well within the small terminal window of your IDE.
 
@@ -39,7 +39,7 @@ Files also have icons, so no need to individually look at each file to figure it
 Lost a file somewhere in a directory but don't want to bother opening a file searcher? Just open the search screen and dial in the location and search depth, it shows the complete path in a nice and ordered list.
 You can even open files, which will open it in the default application configured on your system!
 
-It has been tested with a few IDEs, like Visual Studio Code, Zed, Arduino IDE V2, but it also just works in your normal terminal.
+It has been tested with a few IDEs (like Visual Studio Code, Zed, Arduino IDE V2), but it also just works in your normal terminal like Konsole.
 
 ## Features
 
@@ -49,13 +49,14 @@ It has been tested with a few IDEs, like Visual Studio Code, Zed, Arduino IDE V2
 
 ### Tested terminals
 
-- Visual Studio Code terminal (With appropriate font)
+- Visual Studio Code terminal (with appropriate font)
+- Arduino IDE V2 (icons missing)
+- Zed terminal
+- Kate terminal
 - Ptyxis
 - GNOME terminal
 - Konsole
 - Kitty
-- Zed terminal
-- Kate terminal
 
 If you use this in another terminal and it works, open an issue and I will add it to the list.
 
