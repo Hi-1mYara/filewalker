@@ -4,7 +4,7 @@ show_hidden_files = false
 obey_ignore = false
 
 [theme]
-theme = "Default"
+theme = "default"
 
 [other]
 is_stupid_setting = true

@@ -17,6 +17,7 @@ pub(crate) struct HighlightStyle<'a> {
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) enum ThemeOpts {
     #[default]
+    #[serde(rename = "default")]
     Default,
 }
 
