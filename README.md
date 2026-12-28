@@ -12,8 +12,17 @@
   <a href="#installation">Installation</a> •
   <a href="#configuration">Configuration</a> •
   <a href="#reporting-issues">Reporting issues</a> •
-  <a href="#credits">Credits</a>
+  <a href="#license">License</a>
 </p>
+
+[![Cooked Up With Ratatui!](https://img.shields.io/badge/Cooked_up_with_Ratatui!-000?logo=ratatui&logoColor=fff)](https://ratatui.rs/)
+[![Hope This Doesn't Rust Away...](https://img.shields.io/badge/Hope_this_doesn't_Rust_away...-f75400?logo=rust&logoColor=fff)](https://rust-lang.org/)
+
+<!-- <p align="center">
+    <a href="https://rust-lang.org/">
+      <img alt="[Rust] It's pretty quick!" src="https://img.shields.io/badge/It%27s_pretty_quick!-black?logo=rust&logoColor=white">
+    </a>
+</p> -->
 
 ## Overview
 
@@ -21,17 +30,30 @@
 > This project has may or may not get maintained further,
 > install at your own risk!
 
-Placeholder
+Ever thought about having a little file browser, but don't want to have a whole other window outside of your IDE?
+
+No? Okay... Well anyway. I did! So I made Filewalker, a file browser that fits well within the small terminal window of your IDE.
+
+Need to quickly find the modification/creation date, full name, or size of a file outside of your project? Use the metadata tab on the right.
+Files also have icons, so no need to individually look at each file to figure it out.
+Lost a file somewhere in a directory but don't want to bother opening a file searcher? Just open the search screen and dial in the location and search depth, it shows the complete path in a nice and ordered list.
+You can even open files, which will open it in the default application configured on your system!
+
+It has been tested with a few IDEs, like Visual Studio Code, Zed, Arduino IDE V2, but it also just works in your normal terminal.
 
 ## Features
 
+- **Browse:** Move between directories, go back to your HOME directory, look to your heart's content.
+- **Search:** Search for files or directories, specify where to search, how many directories deep, and whether or not to show hidden files,
+- **Open:** Open files in the default application for the filetype using `xdg-open`.
+
 ### Tested terminals
 
+- Visual Studio Code terminal (With appropriate font)
 - Ptyxis
 - GNOME terminal
 - Konsole
 - Kitty
-- Visual Studio Code terminal (With appropriate font)
 - Zed terminal
 - Kate terminal
 
@@ -45,14 +67,16 @@ If you use this in another terminal and it works, open an issue and I will add i
 
 ## Installation
 
-This program depends heavily on `xdg-open` for opening files,
-I do not know what happens when you don't have it.
-
-If you do not have Rust installed, follow the installation guide [here](https://doc.rust-lang.org/book/ch01-01-installation.html).
-
 > [!CAUTION]
 > This program is built for Linux systems, do not expect it
-> to compile or run well on any other systems
+> to compile or run well on any other systems.
+
+### Requirements
+
+- A modern Linux distribution using XDG, or supplying `xdg-open`
+  - I do not know what happens when you do not have access to `xdg-open`, opening files might not work.
+- Rust compiler (`cargo`)
+  - If you do not have the Rust compiler installed, follow the installation guide [here](https://doc.rust-lang.org/book/ch01-01-installation.html).
 
 ### Building from source
 
@@ -105,6 +129,6 @@ If you think there is something else about the configuration of your system that
   - Only comment on technical details.
   - Keep any personal details out of the issue, for both your privacy and for reducing clutter in your report.
 
-## Credits
+## License
 
-- Hi_1mYara (as in, me)
+`filewalker` is licensed under the GNU General Public License Version 3
