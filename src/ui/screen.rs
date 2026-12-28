@@ -19,7 +19,7 @@ pub(crate) trait Screen {
 }
 
 pub trait SubScreen<T> {
-    fn draw(&self, frame: &mut Frame);
+    fn draw(&self, frame: &mut Frame, settings: &Settings);
     fn handle_input(&mut self, key: KeyEvent) -> T;
 }
 

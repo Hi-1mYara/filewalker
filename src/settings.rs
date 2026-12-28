@@ -3,11 +3,14 @@ use std::{fs, path::PathBuf};
 use color_eyre::eyre::{Context, Result};
 use serde::{Deserialize, Serialize};
 
+use crate::ui::theme::ThemeOpts;
+
 pub const SETTINGS_FILE: &str = "data/settings.toml";
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct Settings {
     pub(crate) filesystem: FileSystemSettings,
+    pub(crate) theme: ThemeSettings,
     pub(crate) other: OtherSettings,
 }
 
@@ -21,6 +24,11 @@ pub(crate) struct FileSystemSettings {
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct OtherSettings {
     pub(crate) is_stupid_setting: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Default)]
+pub(crate) struct ThemeSettings {
+    theme: ThemeOpts
 }
 
 impl Settings {

@@ -13,11 +13,9 @@ use crate::{
     filesystem::file::{Entry, TypeOption},
     settings::Settings,
     ui::{
-        browser::{
-            HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL,
-            search::{SearchScreen, SearchScreenReturn},
-        },
+        browser::search::{SearchScreen, SearchScreenReturn},
         screen::{Screen, ScreenReturn, SubScreen},
+        theme::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL},
     },
 };
 
@@ -174,7 +172,7 @@ impl Screen for BrowserScreen {
         }
 
         if let Some(sub_screen) = &self.submenu {
-            sub_screen.draw(frame);
+            sub_screen.draw(frame, settings);
         }
     }
 

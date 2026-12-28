@@ -8,10 +8,10 @@ use ratatui::{
     widgets::{Block, Clear, List, ListState, Paragraph},
 };
 
-use crate::ui::{
-    browser::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL},
+use crate::{settings::Settings, ui::{
     screen::SubScreen,
-};
+    theme::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL},
+}};
 
 #[derive(Debug)]
 pub(crate) struct SearchScreen {
@@ -40,7 +40,7 @@ pub(crate) enum SearchScreenReturn {
 }
 
 impl SubScreen<SearchScreenReturn> for SearchScreen {
-    fn draw(&self, frame: &mut ratatui::prelude::Frame) {
+    fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),

@@ -3,5 +3,8 @@ forbidden_paths = ["/dev"]
 show_hidden_files = false
 obey_ignore = false
 
+[theme]
+theme = "Default"
+
 [other]
 is_stupid_setting = true
