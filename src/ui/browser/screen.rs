@@ -1,4 +1,4 @@
-use std::{io, os::unix::fs::MetadataExt, path::PathBuf, time::SystemTime};
+use std::{io, path::PathBuf, time::SystemTime};
 
 use byte_unit::Byte;
 use ignore::WalkBuilder;
@@ -78,22 +78,33 @@ impl Screen for BrowserScreen {
         let type_list = &self
             .entries
             .iter()
-            .map(|entry| Line::raw(entry.file_type().to_string()).alignment(Alignment::Right))
+            .map(|entry| {
+                Line::raw(if entry.is_dir() {
+                    String::from("")
+                } else {
+                    format!("{:.2}", entry.size)
+                })
+                .alignment(Alignment::Right)
+            })
             .collect::<List>()
             .highlight_style(HIGHLIGHT_STYLE)
             .block(Block::default().borders(Borders::RIGHT | Borders::TOP | Borders::BOTTOM));
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);
 
-        let instructions = Paragraph::new(vec![Line::from(vec![
-            Span::raw("  [ Esc / q ] Quit   |   "),
-            Span::raw("[ \u{f0054} ] Move to selected   |   "),
-            Span::raw("[ \u{f004d} ] Move to parent   |   "),
-            Span::raw("[ f ] Open   |   "),
-            Span::raw("[ \u{f005d} \u{f0045} ] Move in list   |   "),
-            Span::raw("[ w ] Move to HOME   |   "),
-            Span::raw("[ s ] Search "),
-        ])])
+        let instructions = Paragraph::new(vec![
+            Line::from(vec![
+                Span::raw("  [ Esc / q ] Quit   |   "),
+                Span::raw("[ \u{f0054} ] Move to selected   |   "),
+                Span::raw("[ \u{f004d} ] Move to parent   |   "),
+                Span::raw("[ s ] Search "),
+            ]),
+            Line::from(vec![
+                Span::raw("  [ f ] Open         |   "),
+                Span::raw("[ \u{f005d} \u{f0045} ] Move in list     |   "),
+                Span::raw("[ w ] Move to HOME     |   "),
+            ]),
+        ])
         .block(Block::bordered());
 
         frame.render_widget(instructions, cons[2]);
@@ -105,14 +116,13 @@ impl Screen for BrowserScreen {
                 None => None,
             };
 
-            let (created, modified, size) = if let Some(metadata) = metadata {
+            let (created, modified) = if let Some(metadata) = metadata {
                 (
                     prettify_system_time(metadata.created()),
                     prettify_system_time(metadata.modified()),
-                    metadata.size(),
                 )
             } else {
-                ("Unknown".into(), "Unknown".into(), 0)
+                ("Unknown".into(), "Unknown".into())
             };
 
             let name = match self.entries.get(self.selected) {
@@ -128,7 +138,10 @@ impl Screen for BrowserScreen {
                 None => "Unknown".to_string(),
             };
 
-            let size = Byte::from_u64(size).get_appropriate_unit(byte_unit::UnitType::Binary);
+            let size = match self.entries.get(self.selected) {
+                Some(e) => e.size,
+                None => Byte::get_appropriate_unit(&Byte::from_u64(0), byte_unit::UnitType::Binary),
+            };
 
             // Display of metadata
             let metadata_layout = Layout::vertical([
@@ -327,6 +340,7 @@ impl BrowserScreen {
     fn go_home(&mut self, settings: &Settings) {
         if let Some(home_dir) = dirs::home_dir() {
             self.dir = home_dir;
+            self.selected = 0;
             self.entries = Self::get_dirs(&self.dir, settings)
         }
     }

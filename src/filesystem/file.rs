@@ -2,9 +2,11 @@ use std::{
     error::Error,
     fmt::Display,
     io::ErrorKind,
+    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
 };
 
+use byte_unit::AdjustedByte;
 use infer::Type;
 
 const NO_ICON: &str = " ";
@@ -15,6 +17,7 @@ const NO_ICON: &str = " ";
 pub(crate) struct Entry {
     pub(crate) dir: PathBuf,
     file_type: TypeOption,
+    pub(crate) size: AdjustedByte,
 }
 
 impl Entry {
@@ -95,6 +98,14 @@ impl From<&PathBuf> for Entry {
         Self {
             dir: value.to_owned(),
             file_type: get_file_type(value),
+            size: {
+                byte_unit::Byte::from_u64(if let Ok(metadata) = value.metadata() {
+                    metadata.size()
+                } else {
+                    0
+                })
+                .get_appropriate_unit(byte_unit::UnitType::Binary)
+            },
         }
     }
 }
