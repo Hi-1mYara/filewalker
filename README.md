@@ -21,7 +21,7 @@
 ## Overview
 
 > [!WARNING]
-> This project has may or may not get maintained further,
+> This project is not guaranteed get maintained further,
 > install at your own risk!
 
 Ever needed a little file browser while working on a project, but don't want to have a whole other window outside of your IDE?
