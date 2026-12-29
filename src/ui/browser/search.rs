@@ -10,7 +10,6 @@ use ratatui::{
 
 use crate::{settings::Settings, ui::{
     screen::SubScreen,
-    theme::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL},
 }};
 
 #[derive(Debug)]
@@ -41,6 +40,8 @@ pub(crate) enum SearchScreenReturn {
 
 impl SubScreen<SearchScreenReturn> for SearchScreen {
     fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {
+        let theme = settings.theme.get_theme();
+
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
@@ -100,8 +101,8 @@ impl SubScreen<SearchScreenReturn> for SearchScreen {
             .iter()
             .map(Line::raw)
             .collect::<List>()
-            .highlight_style(HIGHLIGHT_STYLE)
-            .highlight_symbol(HIGHLIGHT_SYMBOL)
+            .highlight_style(theme.highlight_style.style)
+            .highlight_symbol(theme.highlight_style.symbol)
             .block(Block::bordered());
 
         let mut state = ListState::default().with_selected(Some(self.selected));

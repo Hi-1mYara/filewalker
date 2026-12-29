@@ -1,17 +1,16 @@
 use ratatui::style::{Modifier, Style};
 use serde::{Deserialize, Serialize};
 
-pub(crate) const HIGHLIGHT_STYLE: Modifier = Modifier::BOLD;
-pub(crate) const HIGHLIGHT_SYMBOL: &str = " > ";
+use crate::settings::ThemeSettings;
 
 pub(crate) struct Theme<'a> {
-    main_style: Style,
-    highlight_style: HighlightStyle<'a>,
+    pub(crate) main_style: Style,
+    pub(crate) highlight_style: HighlightStyle<'a>,
 }
 
 pub(crate) struct HighlightStyle<'a> {
-    style: Style,
-    symbol: &'a str
+    pub(crate) style: Style,
+    pub(crate) symbol: &'a str
 }
 
 #[derive(Serialize, Deserialize, Debug, Default)]
@@ -38,6 +37,14 @@ pub(crate) const DEFAULT_THEME: Theme = Theme {
 impl Theme<'_> {
     const fn get_theme(opt: ThemeOpts) -> Self {
         match opt {
+            ThemeOpts::Default => DEFAULT_THEME,
+        }
+    }
+}
+
+impl ThemeSettings {
+    pub const fn get_theme(&self) -> Theme<'_> {
+        match self.theme {
             ThemeOpts::Default => DEFAULT_THEME,
         }
     }

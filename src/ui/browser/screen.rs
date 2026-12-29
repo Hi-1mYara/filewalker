@@ -14,8 +14,7 @@ use crate::{
     settings::Settings,
     ui::{
         browser::search::{SearchScreen, SearchScreenReturn},
-        screen::{Screen, ScreenReturn, SubScreen},
-        theme::{HIGHLIGHT_STYLE, HIGHLIGHT_SYMBOL},
+        screen::{Screen, ScreenReturn, SubScreen}
     },
 };
 
@@ -28,6 +27,8 @@ pub(crate) struct BrowserScreen {
 
 impl Screen for BrowserScreen {
     fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {
+        let theme = settings.theme.get_theme();
+        
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),
@@ -63,8 +64,8 @@ impl Screen for BrowserScreen {
                 .iter()
                 .map(|entry| Span::raw(entry.to_string()))
                 .collect::<List>()
-                .highlight_style(HIGHLIGHT_STYLE)
-                .highlight_symbol(HIGHLIGHT_SYMBOL)
+                .highlight_style(theme.highlight_style.style)
+                .highlight_symbol(theme.highlight_style.symbol)
         } else {
             List::new([" This directory is empty"])
         }
@@ -85,7 +86,7 @@ impl Screen for BrowserScreen {
                 .alignment(Alignment::Right)
             })
             .collect::<List>()
-            .highlight_style(HIGHLIGHT_STYLE)
+            .highlight_style(theme.highlight_style.style)
             .block(Block::default().borders(Borders::RIGHT | Borders::TOP | Borders::BOTTOM));
 
         frame.render_stateful_widget(type_list, list_parts[1], &mut state);

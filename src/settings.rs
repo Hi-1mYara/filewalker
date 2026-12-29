@@ -28,7 +28,7 @@ pub(crate) struct OtherSettings {
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct ThemeSettings {
-    theme: ThemeOpts
+    pub(crate) theme: ThemeOpts
 }
 
 impl Settings {
