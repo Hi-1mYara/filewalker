@@ -203,6 +203,7 @@ impl Screen for BrowserScreen {
                 KeyCode::Up => self.select_previous(),
                 KeyCode::Down => self.select_next(),
                 KeyCode::Char('h') => self.toggle_hidden(settings),
+                KeyCode::Char('g') => self.toggle_git_ignore(settings),
                 KeyCode::Char('w') => self.go_home(settings),
                 KeyCode::Char('s') => self.search(),
                 KeyCode::Char('f') => self.open_file(),
@@ -294,6 +295,14 @@ impl BrowserScreen {
     /// toggles the showing of hidden files
     fn toggle_hidden(&mut self, settings: &mut Settings) {
         settings.filesystem.show_hidden_files = !settings.filesystem.show_hidden_files;
+
+        self.selected = 0;
+        self.entries = Self::get_dirs(&self.dir, settings);
+    }
+
+    /// toggles obeying of `.gitignore` filess
+    fn toggle_git_ignore(&mut self, settings: &mut Settings) {
+        settings.filesystem.obey_git_ignore = !settings.filesystem.obey_git_ignore;
 
         self.selected = 0;
         self.entries = Self::get_dirs(&self.dir, settings);
