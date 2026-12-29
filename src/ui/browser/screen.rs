@@ -309,8 +309,7 @@ impl BrowserScreen {
             // the showing of hidden files. It's really
             // counterintuitive man who tf wrote that
             .hidden(!settings.filesystem.show_hidden_files)
-            .ignore(settings.filesystem.obey_ignore)
-            .git_ignore(settings.filesystem.obey_ignore)
+            .git_ignore(settings.filesystem.obey_git_ignore)
             .build()
             .flatten()
             .map(|x| Entry::from(x.path()))
