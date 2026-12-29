@@ -14,7 +14,7 @@ use crate::{
     settings::Settings,
     ui::{
         browser::search::{SearchScreen, SearchScreenReturn},
-        screen::{Screen, ScreenReturn, SubScreen}
+        screen::{Screen, ScreenReturn, SubScreen},
     },
 };
 
@@ -28,7 +28,7 @@ pub(crate) struct BrowserScreen {
 impl Screen for BrowserScreen {
     fn draw(&self, frame: &mut ratatui::prelude::Frame, settings: &Settings) {
         let theme = settings.theme.get_theme();
-        
+
         let cons = Layout::vertical([
             Constraint::Length(3),
             Constraint::Fill(1),

@@ -10,7 +10,7 @@ pub(crate) struct Theme<'a> {
 
 pub(crate) struct HighlightStyle<'a> {
     pub(crate) style: Style,
-    pub(crate) symbol: &'a str
+    pub(crate) symbol: &'a str,
 }
 
 #[derive(Serialize, Deserialize, Debug, Default)]
@@ -22,15 +22,15 @@ pub(crate) enum ThemeOpts {
 
 pub(crate) const DEFAULT_THEME: Theme = Theme {
     main_style: Style::new(),
-    highlight_style: HighlightStyle { 
+    highlight_style: HighlightStyle {
         style: Style {
             fg: None,
             bg: None,
             underline_color: None,
             add_modifier: Modifier::REVERSED,
             sub_modifier: Modifier::empty(),
-        }, 
-        symbol: " > "
+        },
+        symbol: " > ",
     },
 };
 

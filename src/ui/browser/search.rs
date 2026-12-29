@@ -8,9 +8,7 @@ use ratatui::{
     widgets::{Block, Clear, List, ListState, Paragraph},
 };
 
-use crate::{settings::Settings, ui::{
-    screen::SubScreen,
-}};
+use crate::{settings::Settings, ui::screen::SubScreen};
 
 #[derive(Debug)]
 pub(crate) struct SearchScreen {
