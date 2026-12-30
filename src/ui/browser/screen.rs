@@ -95,13 +95,15 @@ impl Screen for BrowserScreen {
             Line::from(vec![
                 Span::raw("  [ Esc / q ] Quit   |   "),
                 Span::raw("[ \u{f0054} ] Move to selected   |   "),
-                Span::raw("[ \u{f004d} ] Move to parent   |   "),
-                Span::raw("[ s ] Search "),
+                Span::raw("[ \u{f004d} ] Move to parent     |   "),
+                Span::raw("[ s ] Search         |   "),
+                Span::raw("[ h ] Toggle hidden files "),
             ]),
             Line::from(vec![
                 Span::raw("  [ f ] Open         |   "),
+                Span::raw("[ g ] Toggle .gitignore  |   "),
                 Span::raw("[ \u{f005d} \u{f0045} ] Move in list     |   "),
-                Span::raw("[ w ] Move to HOME     |   "),
+                Span::raw("[ w ] Move to HOME "),
             ]),
         ])
         .block(Block::bordered());
