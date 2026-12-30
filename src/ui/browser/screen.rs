@@ -204,6 +204,7 @@ impl Screen for BrowserScreen {
                 KeyCode::Up => self.select_previous(),
                 KeyCode::Down => self.select_next(),
                 KeyCode::Char('h') => self.toggle_hidden(settings),
+                KeyCode::Char('g') => self.toggle_git_ignore(settings),
                 KeyCode::Char('w') => self.go_home(settings),
                 KeyCode::Char('s') => self.search(),
                 KeyCode::Char('f') => self.open_file(),
@@ -300,6 +301,14 @@ impl BrowserScreen {
         self.entries = Self::get_dirs(&self.dir, settings);
     }
 
+    /// toggles obeying of `.gitignore` filess
+    fn toggle_git_ignore(&mut self, settings: &mut Settings) {
+        settings.filesystem.obey_git_ignore = !settings.filesystem.obey_git_ignore;
+
+        self.selected = 0;
+        self.entries = Self::get_dirs(&self.dir, settings);
+    }
+
     /// Gets a vector containing all the files and directories in
     /// the current directory
     fn get_dirs(dir: &PathBuf, settings: &Settings) -> Vec<Entry> {
@@ -310,8 +319,7 @@ impl BrowserScreen {
             // the showing of hidden files. It's really
             // counterintuitive man who tf wrote that
             .hidden(!settings.filesystem.show_hidden_files)
-            .ignore(settings.filesystem.obey_ignore)
-            .git_ignore(settings.filesystem.obey_ignore)
+            .git_ignore(settings.filesystem.obey_git_ignore)
             .build()
             .flatten()
             .map(|x| Entry::from(x.path()))
