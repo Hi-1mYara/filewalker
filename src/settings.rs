@@ -21,7 +21,7 @@ pub(crate) struct FileSystemSettings {
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct OtherSettings {
-    pub(crate) is_stupid_setting: bool,
+    pub(crate) is_stupid_setting: Option<bool>,
 }
 
 impl Settings {

@@ -106,9 +106,6 @@ The settings file, which is found at `$HOME/.config/filewalker/settings.toml`, i
 forbidden_paths = ["/dev"]
 show_hidden_files = false
 obey_git_ignore = false
-
-[other]
-is_stupid_setting = true
 ```
 
 ## Reporting issues
