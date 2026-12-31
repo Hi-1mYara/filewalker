@@ -96,7 +96,7 @@ If you wish to execute the program from the command line by its name alone, incl
 
 ## Configuration
 
-The settings file, which is found at `$HOME/.config/filewalker/settings.toml`, is a toml file with the following options:
+The settings file, which is found at `$HOME/.config/filewalker/settings.toml`, is a toml file which might look like this:
 
 > [!NOTE]
 > A wiki on GitHub is planned, but it is not guaranteed.
@@ -105,7 +105,7 @@ The settings file, which is found at `$HOME/.config/filewalker/settings.toml`, i
 [filesystem]
 forbidden_paths = ["/dev"]
 show_hidden_files = false
-obey_ignore = false
+obey_git_ignore = false
 
 [other]
 is_stupid_setting = true
