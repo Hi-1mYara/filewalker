@@ -1,7 +1,7 @@
 use std::{io::Stdout, path::PathBuf};
 
 use clap::Parser;
-use color_eyre::{Result, eyre::Context};
+use color_eyre::{Result, eyre::{Context, ContextCompat}};
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
@@ -41,7 +41,7 @@ impl App {
                 if let Some(p) = &settings.filesystem.starting_path {
                     p
                 } else {
-                    &Settings::settings_path()
+                    &dirs::home_dir().wrap_err("You should have a configured $HOME or $HOME/.config directory")?
                 }
             },
         };
