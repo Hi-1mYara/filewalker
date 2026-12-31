@@ -1,6 +1,5 @@
-use std::{io::Stdout, path::PathBuf};
+use std::io::Stdout;
 
-use clap::Parser;
 use color_eyre::{
     Result,
     eyre::{Context, ContextCompat},
@@ -12,8 +11,7 @@ use ratatui::{
 };
 
 use crate::{
-    settings::Settings,
-    ui::{
+    cli::Cli, settings::Settings, ui::{
         browser::BrowserScreen,
         screen::{Screen, ScreenReturn},
     },
@@ -25,25 +23,14 @@ pub struct App {
     pub(crate) settings: Settings,
 }
 
-#[derive(clap::Parser, Debug)]
-#[clap(version)]
-pub(crate) struct Cli {
-    #[arg()]
-    path: Option<PathBuf>,
-    #[arg(long)]
-    settings_path: Option<PathBuf>,
-}
-
 impl App {
-    pub fn new() -> Result<Self> {
-        let mut cli = Cli::parse();
-
-        // using .canonicalize() to get a full path, otherwise path selection freaks tf out 
-        if let Some(path_buf) = cli.path {
+    pub fn new(cli: &mut Cli) -> Result<Self> {
+        // using .canonicalize() to get a full path, otherwise path selection freaks tf out
+        if let Some(path_buf) = &cli.path {
             cli.path = Some(path_buf.canonicalize()?)
         }
 
-        if let Some(path_buf) = cli.settings_path {
+        if let Some(path_buf) = &cli.settings_path {
             cli.settings_path = Some(path_buf.canonicalize()?)
         }
 
@@ -64,7 +51,7 @@ impl App {
         Ok(Self {
             screen: vec![Box::new(BrowserScreen::new(&settings, starting_path))],
             settings,
-            cli,
+            cli: cli.clone(),
         })
     }
 
