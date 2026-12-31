@@ -22,6 +22,7 @@ pub struct App {
 }
 
 #[derive(clap::Parser)]
+#[clap(version)]
 struct Cli {
     #[arg()]
     path: Option<PathBuf>,
