@@ -25,14 +25,14 @@ pub(crate) struct OtherSettings {
 }
 
 impl Settings {
-    pub fn load(path: Option<PathBuf>) -> Result<Self> {
+    pub fn load(path: &Option<PathBuf>) -> Result<Self> {
         let path = match path {
             Some(p) => p,
-            None => Self::settings_path(),
+            None => &Self::settings_path(),
         };
 
-        let str = fs::read_to_string(&path)
-            .wrap_err(format!("Could not read from {}", path.display()))?;
+        let str =
+            fs::read_to_string(path).wrap_err(format!("Could not read from {}", path.display()))?;
 
         Ok(toml::from_str(&str)?)
     }

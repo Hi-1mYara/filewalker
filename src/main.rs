@@ -16,11 +16,16 @@ fn main() -> Result<()> {
     let mut app = App::new()?;
     let terminal = ratatui::init();
 
-    let app = app.run(terminal);
+    let res = app.run(terminal);
 
     ratatui::restore();
 
-    app?;
+    if cfg!(debug_assertions) {
+        println!("{:#?}\n", app.settings);
+        println!("{:#?}", app.cli);
+    }
+
+    res?;
 
     Ok(())
 }

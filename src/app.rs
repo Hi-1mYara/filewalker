@@ -1,7 +1,10 @@
 use std::{io::Stdout, path::PathBuf};
 
 use clap::Parser;
-use color_eyre::{Result, eyre::{Context, ContextCompat}};
+use color_eyre::{
+    Result,
+    eyre::{Context, ContextCompat},
+};
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
@@ -17,13 +20,14 @@ use crate::{
 };
 
 pub struct App {
+    pub(crate) cli: Cli,
     pub(crate) screen: Vec<Box<dyn Screen>>,
     pub(crate) settings: Settings,
 }
 
-#[derive(clap::Parser)]
+#[derive(clap::Parser, Debug)]
 #[clap(version)]
-struct Cli {
+pub(crate) struct Cli {
     #[arg()]
     path: Option<PathBuf>,
     #[arg(long)]
@@ -32,24 +36,35 @@ struct Cli {
 
 impl App {
     pub fn new() -> Result<Self> {
-        let cli = Cli::parse();
+        let mut cli = Cli::parse();
 
-        let settings = Settings::load(cli.settings_path).wrap_err("Failed to load settings")?;
+        // using .canonicalize() to get a full path, otherwise path selection freaks tf out 
+        if let Some(path_buf) = cli.path {
+            cli.path = Some(path_buf.canonicalize()?)
+        }
 
-        let starting_path = match cli.path {
-            Some(p) => &p.clone(),
+        if let Some(path_buf) = cli.settings_path {
+            cli.settings_path = Some(path_buf.canonicalize()?)
+        }
+
+        let settings = Settings::load(&cli.settings_path).wrap_err("Failed to load settings")?;
+
+        let starting_path = match &cli.path {
+            Some(p) => p,
             None => {
                 if let Some(p) = &settings.filesystem.starting_path {
                     p
                 } else {
-                    &dirs::home_dir().wrap_err("You should have a configured $HOME or $HOME/.config directory")?
+                    &dirs::home_dir()
+                        .wrap_err("You should have a configured $HOME or $HOME/.config directory")?
                 }
-            },
+            }
         };
 
         Ok(Self {
             screen: vec![Box::new(BrowserScreen::new(&settings, starting_path))],
             settings,
+            cli,
         })
     }
 
