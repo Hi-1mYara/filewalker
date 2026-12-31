@@ -257,17 +257,11 @@ fn prettify_system_time(t: io::Result<SystemTime>) -> String {
 }
 
 impl BrowserScreen {
-    pub(crate) fn new(settings: &Settings) -> Self {
-        let home_dir = if let Some(home_dir) = dirs::home_dir() {
-            home_dir
-        } else {
-            PathBuf::from("/")
-        };
-
+    pub(crate) fn new(settings: &Settings, path: &PathBuf) -> Self {
         Self {
-            dir: home_dir.clone(),
+            entries: Self::get_dirs(path, settings),
+            dir: path.clone(),
             selected: 0,
-            entries: Self::get_dirs(&home_dir, settings),
             submenu: None,
         }
     }

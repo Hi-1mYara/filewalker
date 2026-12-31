@@ -13,6 +13,7 @@ pub(crate) struct Settings {
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(crate) struct FileSystemSettings {
+    pub(crate) starting_path: Option<PathBuf>,
     pub(crate) forbidden_paths: Vec<PathBuf>,
     pub(crate) show_hidden_files: bool,
     pub(crate) obey_git_ignore: bool,
@@ -24,8 +25,11 @@ pub(crate) struct OtherSettings {
 }
 
 impl Settings {
-    pub fn new() -> Result<Self> {
-        let path = Self::settings_path();
+    pub fn load(path: Option<PathBuf>) -> Result<Self> {
+        let path = match path {
+            Some(p) => p,
+            None => Self::settings_path(),
+        };
 
         let str = fs::read_to_string(&path)
             .wrap_err(format!("Could not read from {}", path.display()))?;
@@ -41,7 +45,7 @@ impl Settings {
         Ok(())
     }
 
-    fn settings_path() -> PathBuf {
+    pub fn settings_path() -> PathBuf {
         if cfg!(debug_assertions) {
             PathBuf::from("data/settings.toml")
         } else {

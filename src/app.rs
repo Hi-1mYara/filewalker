@@ -1,5 +1,6 @@
-use std::io::Stdout;
+use std::{io::Stdout, path::PathBuf};
 
+use clap::Parser;
 use color_eyre::{Result, eyre::Context};
 use ratatui::{
     Terminal,
@@ -20,12 +21,33 @@ pub struct App {
     pub(crate) settings: Settings,
 }
 
+#[derive(clap::Parser)]
+struct Cli {
+    #[arg()]
+    path: Option<PathBuf>,
+    #[arg(long)]
+    settings_path: Option<PathBuf>,
+}
+
 impl App {
     pub fn new() -> Result<Self> {
-        let settings = Settings::new().wrap_err("Failed to load settings")?;
+        let cli = Cli::parse();
+
+        let settings = Settings::load(cli.settings_path).wrap_err("Failed to load settings")?;
+
+        let starting_path = match cli.path {
+            Some(p) => &p.clone(),
+            None => {
+                if let Some(p) = &settings.filesystem.starting_path {
+                    p
+                } else {
+                    &Settings::settings_path()
+                }
+            },
+        };
 
         Ok(Self {
-            screen: vec![Box::new(BrowserScreen::new(&settings))],
+            screen: vec![Box::new(BrowserScreen::new(&settings, starting_path))],
             settings,
         })
     }
