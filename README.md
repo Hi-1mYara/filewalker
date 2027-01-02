@@ -29,8 +29,8 @@ Ever needed a little file browser while working on a project, but don't want to 
 No? Okay... Well anyway. I did! So I made Filewalker, a file browser that fits well within the small terminal window of your IDE.
 
 Need to quickly find the modification/creation date, full name, or size of a file outside of your project? Use the metadata tab on the right.
-Files also have icons, so no need to individually look at each file to figure it out.
-Lost a file somewhere in a directory but don't want to bother opening a file searcher? Just open the search screen and dial in the location and search depth, it shows the complete path in a nice and ordered list.
+Files also have icons, so no need to individually look at each file to figure out the file type.
+Lost a file somewhere in a directory but don't want to bother opening a separate file searcher? Just open the search screen and dial in the location and search depth, it shows the complete path in a nice and ordered list.
 You can even open files, which will open it in the default application configured on your system!
 
 It has been tested with a few IDEs (like Visual Studio Code, Zed, Arduino IDE V2), but it also just works in your normal terminal like Konsole.
@@ -46,7 +46,6 @@ It has been tested with a few IDEs (like Visual Studio Code, Zed, Arduino IDE V2
 - Visual Studio Code terminal (with appropriate font)
 - Arduino IDE V2 (icons missing)
 - Zed terminal
-- Kate terminal
 - Ptyxis
 - GNOME terminal
 - Konsole
@@ -68,7 +67,7 @@ If you use this in another terminal and it works, open an issue and I will add i
 
 ### Requirements
 
-- A modern Linux distribution using XDG, or supplying `xdg-open`
+- A modern Linux distribution supplying `xdg-open`
   - I do not know what happens when you do not have access to `xdg-open`, opening files might not work.
 - Rust compiler (`cargo`)
   - If you do not have the Rust compiler installed, follow the installation guide [here](https://doc.rust-lang.org/book/ch01-01-installation.html).
@@ -83,16 +82,15 @@ cd filewalker/
 
 # (RECOMMENDED)
 # This wil automatically make it available, 
-# as ~/.cargo/bin should be included in $PATH
+# as ~/.cargo/bin/ should be included in $PATH
+# DON'T FORGET THE DOT)
 cargo install --path .
 
 # OR
-# Build the project
+# Run the project from the local code directory, useful for trying it out.
 # the executable will be found in target/release/filewalker
-cargo build --release
+cargo run --release
 ```
-
-If you wish to execute the program from the command line by its name alone, include it in `$PATH`
 
 ## Configuration
 
@@ -108,9 +106,11 @@ show_hidden_files = false
 obey_git_ignore = false
 ```
 
+More information on which settings are required and available can be found in `SETTINGS.md`.
+
 ## Reporting issues
 
-When you see a problem in the code, run into bugs or the README/license is wrong, please open an issue.
+When you see a problem in the code, run into bugs or the documentations, please open an issue.
 Include in your report the steps to reproduce the errors and your operating system.
 If you think there is something else about the configuration of your system that may be causing the problem, include that too.  
 
